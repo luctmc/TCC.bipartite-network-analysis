@@ -2,7 +2,8 @@
  * Perfis dos alunos: risco de evasão e possíveis talentos — ADR-0013.
  *
  * Os sinais vêm do backend (`edugraph.lab.signals`) e são calculados só
- * com o grafo: nenhuma nota ou desfecho entra na conta. Esta peça mostra
+ * com o grafo: as matrículas, o peso de cada uma (a nota ou, no ambiente
+ * virtual, a atividade) e os grupos; nenhum desfecho entra na conta. Esta peça mostra
  * a distribuição dos perfis, lista quem merece atenção e quem se
  * destaca (cada um com o porquê, em frase), e — quando o desfecho é
  * revelado — confere os sinais contra o que aconteceu de fato.
@@ -96,7 +97,8 @@ export function PainelSinais({ leitura, rotulo, grupoDe, filtro, onFiltro, onSel
       {filtro && <p className="lab-nota dim">{sinais.profile_help[filtro]}</p>}
       <p className="lab-nota dim">
         São <b>indicadores estruturais</b>, não previsões: dizem quem, no grafo, se parece com quem se afasta
-        ou se destaca. Usam só as matrículas e os grupos; nenhuma nota nem desfecho entrou na conta.
+        ou se destaca. Usam só as matrículas, {sinais.performance === "atividade" ? "a atividade" : "a nota"} de cada
+        matrícula e os grupos; nenhum desfecho entrou na conta.
       </p>
 
       {filtro && (

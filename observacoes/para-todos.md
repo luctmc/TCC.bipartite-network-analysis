@@ -158,6 +158,38 @@ uma frente ou precisa de decisão conjunta.
   `README.md`, `CLAUDE.md`, a ADR-0008, `tests/contract/test_no_ml.py` e o
   estudo da apresentação.
 
+### T-OBS-08 · Apresentação HTML fora do formato da defesa e do texto final do TCC
+
+- **De:** preparação da defesa (formato de 12 slides) · **Data:** 30/11/2026
+- **Onde:** `apresentacao/index.html`, `apresentacao/README.md:128`,
+  `apresentacao/gerar_roteiro.py`, `apresentacao/aplicar_enredo.py:85`
+- **O quê:** a faculdade definiu o formato da defesa (07/12/2026, 20 min +
+  10 de perguntas, modelo `TCC_SLIDES.pptx`: capa, introdução e conclusão
+  com 1 slide cada, ideal de 12 slides). O `ENREDO.md` e o `ROTEIRO.md`
+  foram reescritos para esse formato, mas a apresentação HTML ficou como
+  estava, por decisão do grupo. Ficaram quatro descompassos:
+  (1) `index.html` tem 33 slides principais, com sumário, divisores e
+  metodologia, que o modelo não prevê;
+  (2) o `ROTEIRO.md` agora é escrito à mão a partir do enredo, mas o
+  `README.md` da pasta ainda diz que ele é gerado, e rodar
+  `gerar_roteiro.py` o sobrescreve com o roteiro antigo; o enredo novo
+  também não usa mais o formato `**Na tela:** \`id\`` do
+  `aplicar_enredo.py`;
+  (3) números do HTML diferentes do texto final do TCC: o slide `louvain`
+  (`index.html:387`) diz "cerca de 1 ms" (o TCC, seção 3.3, diz cerca de
+  2 ms); `val-sintetico` e `conclusao` usam NMI 0,82 e "1.453× mais
+  lento" de `synthetic_v1`, enquanto o TCC traz a Tabela 4 (mistura de 0
+  a 100%); o slide `referencias` tem 12 entradas, e o TCC tem 43;
+  (4) `python apresentacao/aplicar_enredo.py --contar` quebra no console
+  do Windows (`UnicodeEncodeError: 'charmap' codec can't encode character
+  '≈'`), porque imprime "≈" sem reconfigurar a saída.
+- **Como resolver:** decidir se a defesa usa o `.pptx` do modelo ou a
+  apresentação HTML adaptada. Se for o HTML: reduzir aos 12 slides do
+  `ENREDO.md` (o resto vai para o apêndice), corrigir os números de (3) e
+  pôr as 43 referências mais o Inep; voltar a gerar o roteiro das notas ou
+  atualizar o README. Em qualquer caso, corrigir (4) com
+  `sys.stdout.reconfigure(encoding="utf-8")` no início de `main()`.
+
 ## Resolvidas
 
 ### T-OBS-03 · Informativo: CI do frontend executa lint e testes
