@@ -110,6 +110,27 @@ Ver as regras em [`README.md`](README.md).
 
 ## Resolvidas
 
+### C-OBS-17 · Painel de sinais diz que "nenhuma nota" entrou na conta, mas a nota entra
+
+- **De:** preparação da defesa (roteiro da demonstração) · **Data:** 30/11/2026
+- **Onde:** `frontend/src/components/Sinais.tsx:99` (e o comentário em
+  `:5`); o cálculo em `src/edugraph/lab/signals.py:12` e `:215`.
+- **O quê:** o painel "Quem merece atenção" mostra "Usam só as matrículas
+  e os grupos; nenhuma nota nem desfecho entrou na conta". Mas o sinal de
+  *intensidade* compara a nota de cada matrícula com a média da
+  disciplina (`signals.py:12`), e o motivo escrito para o aluno cita a
+  nota: na turma padrão (`run_lab(source="demo", students=45, seed=12,
+  noise=0.2)`), Hugo G. recebe "nota média 58, abaixo da turma (70)". O
+  TCC (seção 3.5) também diz que a intensidade usa a nota. A frase
+  aparece na tela durante a demonstração da defesa (07/12/2026), e a
+  banca pode notar a contradição.
+- **Como resolver:** trocar por algo como "Usam só as matrículas, as notas
+  de cada matrícula e os grupos; nenhum desfecho entrou na conta", e
+  ajustar o comentário da linha 5. Só texto, sem mudar o cálculo.
+  Enquanto não for corrigido, o `ENREDO.md` tem a resposta pronta para a
+  pergunta.
+- **Resolvida:** 30/11/2026 pela Frente C, branch `c/apresentacao-formato-defesa` — a frase do painel passou a dizer que entram as matrículas, a nota de cada uma (ou a atividade, quando a fonte é o ambiente virtual, pelo campo `performance` dos sinais) e os grupos, e que nenhum desfecho entra; o comentário do topo do arquivo foi alinhado. Só texto, sem mudar o cálculo. Aparece na tela depois de recompilar o front (`python scripts/iniciar.py`, com Node 20 ou mais).
+
 ### C-OBS-15 · Rótulo da etapa ativa some com o mouse em cima
 
 - **De:** revisão para a apresentação da defesa · **Data:** 16/11/2026
