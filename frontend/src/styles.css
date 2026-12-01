@@ -365,6 +365,27 @@ code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .lab-linha { flex: 1; min-width: 80px; margin: 0 8px; }
 .lab-velocidade { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
 .lab-velocidade select { padding: 4px 6px; border: 1px solid var(--rule-control); border-radius: 4px; background: var(--sheet); font-size: 13px; }
+
+/* Opções de exibição: botão na barra e painel que abre para cima. */
+.exibicao { position: relative; margin-left: 4px; }
+.lab-controle .exibicao-botao { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; }
+.exibicao-painel { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; width: 272px; padding: 12px 14px 14px; border: 1px solid var(--rule-control); border-radius: 8px; background: var(--sheet); box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); }
+.exibicao-painel h3 { margin: 0; font: 600 15px var(--serif); }
+.exibicao-painel p { margin: 6px 0 0 25px; color: var(--text-muted); font-size: 12.5px; line-height: 1.4; }
+
+/* Pausa entre etapas: aviso no canto da figura, longe do zoom. */
+.lab-continuar { position: absolute; z-index: 5; left: 0; bottom: 16px; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 120px); padding: 6px 6px 6px 14px; border: 1px solid var(--rule-control); border-radius: 999px; background: var(--sheet); box-shadow: 0 6px 18px rgb(0 0 0 / 0.12); font-size: 14px; }
+.lab-continuar button { padding: 5px 14px; border: 0; border-radius: 999px; background: var(--text); color: var(--paper); font-weight: 600; white-space: nowrap; }
+.lab-continuar button:hover { background: var(--text-2); }
+.app.apresentando .lab-continuar { font-size: 16px; }
+
+/* Barra estreita: a velocidade e a exibição ficam só com o controle. */
+@container (max-width: 640px) {
+  .lab-velocidade span, .exibicao-rotulo { display: none; }
+  .lab-linha { min-width: 48px; margin: 0 4px; }
+  .lab-continuar span { display: none; }
+  .lab-continuar { padding-left: 6px; }
+}
 .lab-legenda { border-top: 0; padding-top: 2px; }
 
 .lab-lateral { padding-top: 18px; }
@@ -647,5 +668,6 @@ code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
   .lab-legenda { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .nota-lateral, .lab-lateral { padding-top: 14px; }
   .lab-recalculando, .lab-pendente { top: 8px; }
+  .lab-continuar { bottom: 10px; }
 }
 @media (min-width: 1500px) and (max-height: 860px) { .wordmark-nome { display: inline; } }

@@ -33,6 +33,7 @@ import { jaVisto, marcarVisto, opcoesDaUrl, type NomeDoTour } from "./tour/estad
 import { PASSOS } from "./tour/passos";
 import { Tour } from "./tour/Tour";
 import { NodePanel } from "./components/NodePanel";
+import { useExibicao } from "./components/PainelExibicao";
 import { Conferencia, idsDoSinal, PainelSinais, type SinalFiltro } from "./components/Sinais";
 import { Seletor } from "./components/Seletor";
 import { StatsBar } from "./components/StatsBar";
@@ -110,6 +111,7 @@ export default function App() {
   const [tema, setTema] = useState<Tema>(temaInicial);
   const [aba, setAba] = useState<Aba>(abaInicial);
   const [apresentando, setApresentando] = useState(false);
+  const { exibicao, ajustarExibicao } = useExibicao();
   /** Tour aberto agora, se houver. O de cada tela abre sozinho na primeira visita. */
   const [tour, setTour] = useState<NomeDoTour | null>(null);
   const tourForcado = useRef(false);
@@ -433,6 +435,8 @@ export default function App() {
           alternarColuna={alternarColuna}
           abrirDireita={abrirDireita}
           redimensionarColuna={redimensionar}
+          exibicao={exibicao}
+          ajustarExibicao={ajustarExibicao}
         />
       ) : (
       <>

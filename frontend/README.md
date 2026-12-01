@@ -58,8 +58,15 @@ mexer em mais de um antes de querer rodar de novo
 (`src/lab/pedido.ts`: `acaoDoTocar`).
 
 Controles: espaço (tocar/pausar, ou montar), ← → (quadro a quadro),
-Home/End, `+` `-` `0` (zoom), **F** (apresentação).
-`prefers-reduced-motion` pula direto para o resultado.
+Home/End, `+` `-` `0` (zoom), **F** (apresentação), **[** e **]** (abrem e
+fecham as colunas). `prefers-reduced-motion` pula direto para o resultado.
+
+**Pausa entre etapas** (ligada por padrão): ao fim de Matrículas, Projeção e
+Algoritmo a animação para, aparece "Etapa concluída" e o próximo ▶ (ou
+espaço) segue para a etapa seguinte. Desliga em **Exibição**, o botão no fim
+da barra de controle, que continua à vista no modo apresentação. As opções
+ficam no `localStorage` (`edugraph-exibicao`); a regra é `fimDeEtapa`
+(`src/lab/frames.ts`).
 
 **Clicar num nó** (`components/selecao.ts`, no laboratório e no explorador):
 o nó cresce e ganha um halo, as ligações dele ficam grossas e na cor de
@@ -94,8 +101,9 @@ o grupo, e *Revelar o desfecho* cruza o grupo com `outcomes.csv`
 ### Roteiro de apresentação (≈ 8 minutos)
 
 1. **Laboratório, turma padrão, Louvain.** Abra com `?tour` se quiser
-   mostrar o tour; aperte ▶ e deixe tocar: matrículas → projeção →
-   grupos nascendo, com o Q subindo. Aponte as três cores.
+   mostrar o tour; aperte ▶: matrículas → projeção → grupos nascendo, com
+   o Q subindo. A animação para ao fim de cada etapa: explique e aperte
+   espaço para seguir. Aponte as três cores.
 2. **Resultado.** Leia os nomes ("o algoritmo não sabia das áreas").
    Marque *As áreas que o gerador plantou*: "acertou X% dos alunos".
 3. **Girvan–Newman**, mesma turma. Compare tempo e Q na tabela "mesma
@@ -206,8 +214,11 @@ filetes. O título curto da aplicação e os três autores foram preservados.
   fluida (`clamp` em `vw`: 248–300 px à esquerda, 272–344 px à direita no
   explorador e até 384 px no laboratório) e cada uma fecha por uma aba na
   borda da figura (`Alca.tsx`: *Controles*/*Detalhes* no explorador, *Turma e
-  rede*/*Resultado* no laboratório). A escolha fica em `localStorage`; o tour
-  abre as duas, e escolher um nó reabre os detalhes. `useRedimensionar` chama
+  rede*/*Resultado* no laboratório), também no modo apresentação. A largura se
+  ajusta arrastando a borda da coluna (`Divisor.tsx`; clique duplo ou Enter
+  volta ao padrão; setas ajustam), entre 220 px e 36% da janela. As escolhas
+  ficam em `localStorage`; o tour abre as duas, e escolher um nó reabre os
+  detalhes. `useRedimensionar` chama
   `cy.resize()` e reenquadra quando a figura muda de largura. Em telas com
   até 860 px de altura o cabeçalho vira uma linha (título + abas + botões, sem
   autores), o rodapé e as faixas encolhem e a legenda do laboratório fica em

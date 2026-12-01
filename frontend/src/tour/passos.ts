@@ -102,6 +102,7 @@ export const TOUR_LAB: Passo[] = [
     titulo: "Tudo pronto: aperte ▶",
     corpo: [
       "A rede **só é montada quando você aperta ▶**. Mude os controles quantas vezes quiser; nada roda antes. Depois de uma mudança, aperte ▶ de novo.",
+      "A animação para ao fim de cada etapa e espera o ▶; dá para desligar em **Exibição**.",
       "Espaço toca e pausa; ← e → andam quadro a quadro. Para rever este tour, use o botão **Tour** no topo.",
     ],
     rotuloProximo: "Entendi",
