@@ -66,7 +66,7 @@
 >
 > **Atenção:** a partir de 30/11/2026 este enredo não alimenta mais as
 > notas do `index.html`. Ele foi escrito para os 12 slides do modelo e
-> não usa o formato `**Na tela:** \`id\`` que o `aplicar_enredo.py` lê:
+> não usa o formato ``**Na tela:** `id` `` que o `aplicar_enredo.py` lê:
 > rodar o script agora não muda nada. A apresentação HTML continua como
 > estava, com as notas antigas, e serve de apoio para a demonstração e
 > para as perguntas (tecla A abre o apêndice técnico).
