@@ -17,11 +17,13 @@
  *   re-diagrame o grafo: só os nós mudam de cor, com transição.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
 import { ApiError, api } from "./api";
 import { Alca, useColunas } from "./components/Alca";
+import { Divisor } from "./components/Divisor";
+import { limitarLargura } from "./components/larguras";
 import { CommunityLegend, LegendaDeDesfecho } from "./components/CommunityLegend";
 import { ControlesZoom } from "./components/ControlesZoom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -112,7 +114,19 @@ export default function App() {
   const [tour, setTour] = useState<NomeDoTour | null>(null);
   const tourForcado = useRef(false);
   // Colunas laterais retráteis. Com o tour aberto ficam as duas à vista: ele aponta para elas.
-  const { abertas, definir } = useColunas();
+  const { abertas, definir, larguras, redimensionar } = useColunas();
+  // A largura salva é aparada à janela atual: o projetor costuma ser menor que o notebook.
+  const [janela, setJanela] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const aoRedimensionar = () => setJanela(window.innerWidth);
+    window.addEventListener("resize", aoRedimensionar);
+    return () => window.removeEventListener("resize", aoRedimensionar);
+  }, []);
+  const estiloDasColunas = Object.fromEntries(
+    ([["--largura-esq", larguras.esquerda], ["--largura-dir", larguras.direita]] as const).flatMap(
+      ([nome, largura]) => (largura === null ? [] : [[nome, `${limitarLargura(largura, janela)}px`]]),
+    ),
+  ) as CSSProperties;
   const esquerdaAberta = abertas.esquerda || tour !== null;
   const direitaAberta = abertas.direita || tour !== null;
   const alternarColuna = useCallback(
@@ -372,7 +386,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className={`app ${apresentando ? "apresentando" : ""} ${esquerdaAberta ? "" : "esq-fechada"} ${direitaAberta ? "" : "dir-fechada"}`}>
+    <div className={`app ${apresentando ? "apresentando" : ""} ${esquerdaAberta ? "" : "esq-fechada"} ${direitaAberta ? "" : "dir-fechada"}`} style={estiloDasColunas}>
       <header className="topo">
         <div className="hero">
           <p className="sobrelinha">Trabalho de Conclusão de Curso · Grupo 16 · UniAnchieta</p>
@@ -418,6 +432,7 @@ export default function App() {
           direitaAberta={direitaAberta}
           alternarColuna={alternarColuna}
           abrirDireita={abrirDireita}
+          redimensionarColuna={redimensionar}
         />
       ) : (
       <>
@@ -425,6 +440,8 @@ export default function App() {
         <section className="figura-area" aria-label="Figura da rede" data-tour="x-grafo">
           <Alca lado="esquerda" aberta={esquerdaAberta} rotulo="Controles" controla="coluna-esquerda" onAlternar={() => alternarColuna("esquerda")} />
           <Alca lado="direita" aberta={direitaAberta} rotulo="Detalhes" controla="coluna-direita" onAlternar={() => alternarColuna("direita")} />
+          <Divisor lado="esquerda" rotulo="Controles" controla="coluna-esquerda" onLargura={(l) => redimensionar("esquerda", l)} />
+          <Divisor lado="direita" rotulo="Detalhes" controla="coluna-direita" onLargura={(l) => redimensionar("direita", l)} />
           {dadosGrafo && <StatsBar graph={dadosGrafo} partition={particao} />}
           <div className="figura">
             <AnimatePresence mode="wait">

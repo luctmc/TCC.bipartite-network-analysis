@@ -36,6 +36,7 @@ import type {
 } from "../types";
 import { Alca } from "./Alca";
 import { ControlesZoom } from "./ControlesZoom";
+import { Divisor } from "./Divisor";
 import { idsDoSinal, type SinalFiltro } from "./Sinais";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { LabCanvas, type LabCanvasHandle } from "./LabCanvas";
@@ -142,6 +143,7 @@ export function LabView({
   direitaAberta,
   alternarColuna,
   abrirDireita,
+  redimensionarColuna,
 }: {
   tema: "light" | "dark";
   abrirTour: (nome: NomeDoTour) => void;
@@ -149,6 +151,7 @@ export function LabView({
   direitaAberta: boolean;
   alternarColuna: (lado: "esquerda" | "direita") => void;
   abrirDireita: () => void;
+  redimensionarColuna: (lado: "esquerda" | "direita", largura: number | null) => void;
 }) {
   const [opcoes, setOpcoes] = useState<LabOptions | null>(null);
   const [pedido, setPedido] = useState<LabRequest>(PADRAO);
@@ -340,6 +343,8 @@ export function LabView({
         <section className="figura-area lab-figura-area" aria-label="Laboratório: montagem da rede">
           <Alca lado="esquerda" aberta={esquerdaAberta} rotulo="Turma e rede" controla="coluna-esquerda" onAlternar={() => alternarColuna("esquerda")} />
           <Alca lado="direita" aberta={direitaAberta} rotulo="Resultado" controla="coluna-direita" onAlternar={() => alternarColuna("direita")} />
+          <Divisor lado="esquerda" rotulo="Turma e rede" controla="coluna-esquerda" onLargura={(l) => redimensionarColuna("esquerda", l)} />
+          <Divisor lado="direita" rotulo="Resultado" controla="coluna-direita" onLargura={(l) => redimensionarColuna("direita", l)} />
           <nav className="lab-etapas" aria-label="Etapas">
             <div className="lab-etapa-chips" data-tour="etapas">
               {ETAPAS.map((e, i) => (
