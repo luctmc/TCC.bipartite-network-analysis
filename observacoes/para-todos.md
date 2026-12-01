@@ -189,6 +189,19 @@ uma frente ou precisa de decisão conjunta.
   pôr as 43 referências mais o Inep; voltar a gerar o roteiro das notas ou
   atualizar o README. Em qualquer caso, corrigir (4) com
   `sys.stdout.reconfigure(encoding="utf-8")` no início de `main()`.
+- **Atualização:** 01/12/2026, branch `c/apresentacao-alinha-tcc` — o
+  grupo decidiu que a apresentação segue o texto final do TCC
+  (`TCC_Grupo_16.docx`, já fechado). O `ENREDO.md` e o `ROTEIRO.md` foram
+  alinhados: saíram os números do Inep, o exemplo dos seis alunos
+  (`tiny_v1`) e os resultados do OULAD que o texto não traz (FFF e DDD,
+  0,773 × 0,781, ponderação, 94% dos 197, faixas do meio), e a
+  fundamentação passou a usar os exemplos do próprio TCC (Figuras 1 e 2,
+  clube de caratê, famílias florentinas). Com isso, a apresentação HTML
+  diverge também do conteúdo: os slides `evasao-inep`, `ligacao`,
+  `comunidades-ctx`, `louvain`, `centralidade`, `oulad` e `desfecho`
+  mostram material fora do TCC. Por ora, o roteiro manda usar o HTML só
+  como reserva da demonstração (tecla D). Se ele voltar a ser usado para
+  slides, refazer esses sete a partir do `ENREDO.md`.
 
 ## Resolvidas
 
