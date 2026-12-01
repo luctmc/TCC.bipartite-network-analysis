@@ -174,7 +174,8 @@ export function LabView({
   const [conviteVisto, setConviteVisto] = useState(() => jaVisto("resultado"));
   const [indice, setIndice] = useState(0);
   const [tocando, setTocando] = useState(false);
-  const [velocidade, setVelocidade] = useState(1);
+  // Meia velocidade por padrão: dá tempo de acompanhar a montagem.
+  const [velocidade, setVelocidade] = useState(0.5);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [foco, setFoco] = useState<number | null>(null);
   const [papel, setPapel] = useState<RoleId | null>(null);
@@ -316,6 +317,23 @@ export function LabView({
     e.preventDefault();
     acao();
   };
+
+  // O botão clicado pode sumir (*Montar a rede*, *Continuar*) e o foco volta
+  // à página: espaço e setas continuam valendo, como diz a legenda.
+  const atalhosRef = useRef(atalhos);
+  atalhosRef.current = atalhos;
+  const temRede = Boolean(run);
+  useEffect(() => {
+    if (!temRede) return;
+    const semFoco = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.target !== document.body) return;
+      if ([" ", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        atalhosRef.current(e as unknown as KeyboardEvent<HTMLElement>);
+      }
+    };
+    window.addEventListener("keydown", semFoco);
+    return () => window.removeEventListener("keydown", semFoco);
+  }, [temRede]);
 
   const ajustar = (parte: Partial<LabRequest>) => setPedido((p) => ({ ...p, ...parte }));
   const sortear = () => ajustar({ seed: 1 + Math.floor(Math.random() * 9998) });

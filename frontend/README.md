@@ -143,7 +143,7 @@ o grupo, e *Revelar o desfecho* cruza o grupo com `outcomes.csv`
   15 — com mais, a lista fica no painel. Até 600 nós, **nome que passaria por
   cima de outro (ou de um nó) vai para cima ou para o lado do nó, ou some** (`rotulos.ts`,
   `useRotulos.ts`); os nós maiores escolhem primeiro e o mouse mostra o resto.
-  No laboratório todos os alunos têm nome, sob a mesma regra.
+  Na projeção do laboratório vale a mesma regra.
 - **Grafos grandes**: a API corta a resposta em 5.000 arestas por padrão
   pelo **esqueleto** (as k ligações mais fortes de cada nó, com o maior
   k que cabe), e a interface diz que cortou. Acima de
@@ -228,12 +228,14 @@ filetes. O título curto da aplicação e os três autores foram preservados.
   duas linhas: em 1366×650 o grafo passa de 610×190 px para 714×427 px, e
   com as duas colunas fechadas, para 1295×425 px.
 - **Telas e projetores:** nomes, nós e linhas do laboratório e os nomes do
-  explorador crescem com a área do grafo (fator de 1 a 1,5, nunca menores que
-  a referência), 15% a mais no modo apresentação e 30% com *Exibição → Texto
-  no grafo: Maior*, até 1,9 (`escala.ts`). Nas matrículas, a lista de alunos
-  se divide em colunas quando há largura, e o nome da disciplina quebra em
-  duas linhas em área estreita; o desenho da projeção se estica para a
-  proporção da tela (`lab/disposicao.ts`). Os nomes dos grupos ficam à frente
+  explorador crescem com a área do grafo (fator de 1 a 1,25, nunca menores que
+  a referência) e 30% a mais com *Exibição → Texto no grafo: Maior*
+  (`escala.ts`); o modo apresentação não amplia por conta própria. Nas
+  matrículas há sempre uma coluna de alunos e uma de disciplinas, com todos os
+  nomes; a letra diminui até 9 px quando as linhas ficam próximas, e o nome da
+  disciplina quebra em duas linhas em área estreita. A projeção se estica para
+  a proporção da tela e deixa 10% de folga em cada borda
+  (`lab/disposicao.ts`). A animação começa em 0,5×. Os nomes dos grupos ficam à frente
   das ligações, dentro da tela e desviando de outros nomes e dos nós
   (`cascas.ts`). Conferido de 1024×768 a 1920×1080, inclusive 1093×614 e
   1536×864 (zoom de 125% do Windows).
