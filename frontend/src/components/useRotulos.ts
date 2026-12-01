@@ -82,8 +82,8 @@ function candidato(no: NodeSingular, zoom: number, classePreferida: string): Can
     id: no.id(),
     // Os vizinhos mais fortes do nó escolhido vêm antes; depois, os maiores.
     prioridade: (no.hasClass(classePreferida) ? 1000 : 0) + Number(no.data("size") ?? 0),
-    // As disciplinas da coluna da direita são poucas e dão sentido às ligações.
-    forcado: naDireita || no.selected() || no.hasClass("realce"),
+    // Nas colunas das matrículas todos os nomes aparecem: a letra já se ajusta.
+    forcado: naEsquerda || naDireita || no.selected() || no.hasClass("realce"),
     caixas,
   };
 }

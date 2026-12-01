@@ -113,7 +113,7 @@ export default function App() {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const [apresentando, setApresentando] = useState(false);
   const { exibicao, ajustarExibicao } = useExibicao();
-  const ampliacao = ampliacaoDoGrafo(exibicao.textoMaior, apresentando);
+  const ampliacao = ampliacaoDoGrafo(exibicao.textoMaior);
   /** Tour aberto agora, se houver. O de cada tela abre sozinho na primeira visita. */
   const [tour, setTour] = useState<NomeDoTour | null>(null);
   const tourForcado = useRef(false);

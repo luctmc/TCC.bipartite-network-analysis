@@ -17,7 +17,14 @@ import cytoscape, { type Core, type ElementDefinition, type Position } from "cyt
 import fcose from "cytoscape-fcose";
 
 import { communityStyle, themeColor } from "../palette";
-import { disporMatriculas, enquadramento, esticar, FONTE_DO_LABORATORIO, type Ponto } from "../lab/disposicao";
+import {
+  disporMatriculas,
+  enquadramento,
+  esticar,
+  FONTE_DO_LABORATORIO,
+  margensDaProjecao,
+  type Ponto,
+} from "../lab/disposicao";
 import { indicesDeCor, type Estado } from "../lab/frames";
 import type { CentralityMetric, LabRun, RoleId } from "../types";
 import { useCascas, type Casca } from "./cascas";
@@ -65,7 +72,7 @@ interface LabCanvasProps {
   papeis: Record<string, { role: RoleId }>;
   /** Alunos em destaque (filtro de sinais); os demais ficam apagados. */
   realce: ReadonlySet<string> | null;
-  /** Ampliação pedida a mais (apresentação, "Texto no grafo: maior"). */
+  /** Ampliação pedida a mais ("Texto no grafo: maior"). */
   ampliacao: number;
 }
 
@@ -198,7 +205,7 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun, fator: number)
         "background-color": cor.neutro,
         width: "data(size)",
         height: "data(size)",
-        // Todos têm nome; os que se sobreporiam somem (`useRotulos`).
+        // Todos têm nome; na projeção, os que se sobreporiam somem (`useRotulos`).
         label: "data(label)",
         "font-family": FONTE,
         "font-size": px(FONTE_DO_LABORATORIO * fator),
@@ -244,7 +251,7 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun, fator: number)
       style: {
         "text-halign": "left",
         "text-valign": "center",
-        "text-margin-x": px(-6 * fator),
+        "text-margin-x": px(-7),
         "text-margin-y": 0,
       } as unknown as cytoscape.Css.Node,
     },
@@ -253,8 +260,15 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun, fator: number)
       style: {
         "text-halign": "right",
         "text-valign": "center",
-        "text-margin-x": px(6 * fator),
+        "text-margin-x": px(7),
         "text-margin-y": 0,
+      } as unknown as cytoscape.Css.Node,
+    },
+    {
+      // Nas matrículas a letra acompanha o espaço entre as linhas.
+      selector: "node.col-esq, node.col-dir",
+      style: {
+        "font-size": (n: cytoscape.NodeSingular) => Number(n.data("fonte")) / zoom(),
       } as unknown as cytoscape.Css.Node,
     },
     {
@@ -579,6 +593,8 @@ interface Plano {
   pan: Ponto;
   /** Largura máxima do nome da disciplina nas matrículas, se ele precisa quebrar. */
   quebra: number | null;
+  /** Tamanho do nome nas matrículas, em px de tela. */
+  fonte: number;
 }
 
 function planejar(instancia: Core, m: Montagem, run: LabRun, naProjecao: boolean, fator: number): Plano {
@@ -594,12 +610,11 @@ function planejar(instancia: Core, m: Montagem, run: LabRun, naProjecao: boolean
       disciplinas.map((n) => n.id),
       { aluno: maior(alunos), disciplina: maior(disciplinas) },
     );
-    return { posicoes: colunas.posicoes, zoom: 1, pan: { x: 0, y: 0 }, quebra: colunas.quebraDisciplinas };
+    const { posicoes, zoom, pan, fonte, quebraDisciplinas } = colunas;
+    return { posicoes, zoom, pan, fonte, quebra: quebraDisciplinas };
   }
   const mantidas = new Map([...m.projecao].filter(([id]) => m.mantidos.has(id)));
-  // As margens guardam lugar para os nomes (dos grupos em cima, dos nós em volta)
-  // e, embaixo, para o aviso de etapa concluída.
-  const margens = { lado: 48 * fator, topo: 52 * fator, base: 52 + 12 * fator };
+  const margens = margensDaProjecao(area);
   const proporcao =
     Math.max(1, area.largura - 2 * margens.lado) / Math.max(1, area.altura - margens.topo - margens.base);
   const posicoes = esticar(mantidas, proporcao);
@@ -607,7 +622,7 @@ function planejar(instancia: Core, m: Montagem, run: LabRun, naProjecao: boolean
     minimo: instancia.minZoom(),
     maximo: ZOOM_MAXIMO_DO_ENQUADRAMENTO,
   });
-  return { posicoes, ...vista, quebra: null };
+  return { posicoes, ...vista, quebra: null, fonte: FONTE_DO_LABORATORIO * fator };
 }
 
 /** Leva os nós e a câmera ao plano, animando ou saltando. */
@@ -683,8 +698,8 @@ function aplicar(
       n.toggleClass("quebra", !naProjecao && plano.quebra !== null && n.data("kind") === "discipline");
       if (!naProjecao) n.removeClass(CLASSES_DE_POSICAO.join(" "));
       const base = tamanho?.get(id) ?? (n.data("kind") === "student" ? TAMANHO_ALUNO : TAMANHO_ALUNO + 4);
-      // Nas colunas, um aluno não pode ser maior que o espaço entre as linhas.
-      n.data("size", naProjecao ? base * ampliar : Math.min(base, 12) * fator);
+      // Nas colunas, o tamanho acompanha o zoom, como o espaço entre as linhas.
+      n.data({ size: naProjecao ? base * ampliar : base, fonte: plano.fonte });
     });
 
     m.idsBip.forEach((id, i) => {

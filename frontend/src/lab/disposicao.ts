@@ -1,9 +1,11 @@
 /**
  * Onde cada nó fica na tela do laboratório, conforme o tamanho dela.
  *
- * **Matrículas:** alunos à esquerda e disciplinas à direita, em pixels de tela
- * (zoom 1). Quando a lista de alunos não cabe na altura e há largura, ela se
- * divide em colunas; os nomes das disciplinas têm o espaço reservado.
+ * **Matrículas:** uma coluna de alunos à esquerda e uma de disciplinas à
+ * direita, reduzidas ou ampliadas para caber na tela. Em tela estreita as duas
+ * se aproximam, para a lista continuar usando a altura. Ela nunca se divide: as
+ * ligações passariam por cima dos nós da primeira coluna. Todos os nomes
+ * aparecem, e a letra diminui quando as linhas ficam próximas.
  *
  * **Projeção:** o desenho por força sai quase quadrado; ele é esticado na
  * direção em que a tela tem sobra e depois enquadrado.
@@ -22,15 +24,26 @@ export interface Area {
 
 /** Tamanho de referência do nome no grafo do laboratório, em px. */
 export const FONTE_DO_LABORATORIO = 11.5;
+/** Menor letra dos nomes dos alunos, quando a coluna fica apertada. */
+export const FONTE_MINIMA_DA_COLUNA = 9;
+/** Distância entre as duas colunas, em unidades do grafo; menor em tela estreita. */
+const VAO_ENTRE_COLUNAS = 600;
+const VAO_MINIMO = 240;
+const ZOOM_MAXIMO = 2.4;
 /** Abaixo desta largura os nomes das disciplinas quebram em duas linhas. */
 const LARGURA_ESTREITA = 620;
 
 export interface Colunas {
   posicoes: Map<string, Ponto>;
+  zoom: number;
+  pan: Ponto;
+  /** Tamanho do nome na tela, em px. */
+  fonte: number;
   /** Largura máxima do nome da disciplina, em px; `null` quando cabe numa linha. */
   quebraDisciplinas: number | null;
-  nColunas: number;
 }
+
+const limitar = (valor: number, minimo: number, maximo: number) => Math.min(maximo, Math.max(minimo, valor));
 
 export function disporMatriculas(
   area: Area,
@@ -40,42 +53,45 @@ export function disporMatriculas(
   nomes: { aluno: number; disciplina: number },
 ): Colunas {
   const { largura, altura, fator } = area;
-  const fonte = FONTE_DO_LABORATORIO * fator;
-  const margem = 12;
-  const topo = margem + fonte;
-  // Embaixo ficam o zoom e o aviso de etapa concluída.
-  const rodape = 68 + 10 * fator;
-  const alturaUtil = Math.max(1, altura - topo - rodape);
-
-  const quebra = largura < LARGURA_ESTREITA && nomes.disciplina > 96 * fator ? 96 * fator : null;
-  const larguraDisciplina = quebra ?? nomes.disciplina;
-  const colunaDeAluno = nomes.aluno + 30 * fator;
-  const maxLinhas = Math.max(1, Math.floor(alturaUtil / (fonte * 1.3)) + 1);
-  const vaoMinimo = Math.max(70, largura * 0.18);
-  const sobra = largura - 2 * margem - larguraDisciplina - 24 * fator - vaoMinimo;
-  const nColunas = Math.max(
-    1,
-    Math.min(Math.ceil(alunos.length / maxLinhas), Math.floor(sobra / colunaDeAluno)),
-  );
-  const linhas = Math.max(1, Math.ceil(alunos.length / nColunas));
+  const alturaDoDesenho = Math.max(360, alunos.length * 15);
+  const passoDosAlunos = alunos.length > 1 ? alturaDoDesenho / (alunos.length - 1) : 0;
 
   const posicoes = new Map<string, Ponto>();
-  const empilhar = (n: number, passoMaximo: number) => {
-    const passo = n > 1 ? Math.min(passoMaximo, alturaUtil / (n - 1)) : 0;
-    const inicio = topo + (alturaUtil - passo * (n - 1)) / 2;
-    return (i: number) => inicio + i * passo;
-  };
-  const yAluno = empilhar(linhas, 34 * fator);
   alunos.forEach((id, i) => {
-    posicoes.set(id, {
-      x: margem + nomes.aluno + 14 * fator + Math.floor(i / linhas) * colunaDeAluno,
-      y: yAluno(i % linhas),
-    });
+    posicoes.set(id, { x: 0, y: alunos.length > 1 ? i * passoDosAlunos : alturaDoDesenho / 2 });
   });
-  const yDisciplina = empilhar(disciplinas.length, 70 * fator);
-  const xDisciplina = largura - margem - larguraDisciplina - 18 * fator;
-  disciplinas.forEach((id, i) => posicoes.set(id, { x: xDisciplina, y: yDisciplina(i) }));
-  return { posicoes, quebraDisciplinas: quebra, nColunas };
+  const passo = Math.min(70, alturaDoDesenho / Math.max(disciplinas.length, 1));
+  const quebra = largura < LARGURA_ESTREITA && nomes.disciplina > 96 * fator ? 96 * fator : null;
+  // Dos lados ficam os nomes; embaixo, o zoom e o aviso de etapa concluída.
+  const folga = Math.min(150, largura * 0.2);
+  const margens = {
+    esquerda: Math.max(folga, nomes.aluno + 24),
+    direita: Math.max(folga, (quebra ?? nomes.disciplina) + 24),
+    topo: Math.max(32, altura * 0.05),
+    base: Math.max(68 + 10 * fator, altura * 0.08),
+  };
+  const livreX = Math.max(1, largura - margens.esquerda - margens.direita);
+  const livreY = Math.max(1, altura - margens.topo - margens.base);
+  const zoomPelaAltura = Math.min(livreY / alturaDoDesenho, ZOOM_MAXIMO);
+  const vao = limitar(livreX / zoomPelaAltura, VAO_MINIMO, VAO_ENTRE_COLUNAS);
+  const zoom = limitar(Math.min(livreX / vao, zoomPelaAltura), 0.1, ZOOM_MAXIMO);
+  disciplinas.forEach((id, i) => {
+    posicoes.set(id, { x: vao, y: alturaDoDesenho / 2 + (i - (disciplinas.length - 1) / 2) * passo });
+  });
+  const pan = {
+    // No centro da tela, sem deixar os nomes saírem dos lados.
+    x: Math.max(
+      margens.esquerda,
+      Math.min((largura - zoom * vao) / 2, largura - margens.direita - zoom * vao),
+    ),
+    y: margens.topo + (livreY - zoom * alturaDoDesenho) / 2,
+  };
+  const fonte = limitar(
+    zoom * passoDosAlunos * 1.1 || Infinity,
+    FONTE_MINIMA_DA_COLUNA,
+    FONTE_DO_LABORATORIO * fator,
+  );
+  return { posicoes, zoom, pan, fonte, quebraDisciplinas: quebra };
 }
 
 const extremos = (valores: number[]) => [Math.min(...valores), Math.max(...valores)] as const;
@@ -95,6 +111,22 @@ export function esticar(posicoes: Map<string, Ponto>, proporcaoDaArea: number): 
   return new Map(
     [...posicoes].map(([id, p]) => [id, { x: cx + (p.x - cx) * sx, y: cy + (p.y - cy) * sy }]),
   );
+}
+
+/** Fração da área deixada livre em cada borda da projeção. */
+const FOLGA_DA_PROJECAO = 0.1;
+
+/**
+ * Margens da projeção: guardam lugar para os nomes (dos grupos em cima, dos nós
+ * em volta) e para o aviso de etapa concluída, e crescem com a tela para o
+ * grafo não encostar nas bordas em tela cheia.
+ */
+export function margensDaProjecao({ largura, altura, fator }: Area): { lado: number; topo: number; base: number } {
+  return {
+    lado: Math.max(48 * fator, largura * FOLGA_DA_PROJECAO),
+    topo: Math.max(52 * fator, altura * FOLGA_DA_PROJECAO),
+    base: Math.max(68 + 14 * fator, altura * FOLGA_DA_PROJECAO),
+  };
 }
 
 /** Zoom e deslocamento que põem os pontos dentro das margens, centrados. */
