@@ -11,9 +11,9 @@ frases que puxam o resto da fala. O texto completo está no enredo.
 > da apresentação HTML (33 slides) e apaga este.
 
 **Ritmo:** os marcos abaixo foram contados a 120 palavras por minuto,
-bem devagar, e somam ≈ 19 min 55 s. No ritmo normal, cada marco chega
+bem devagar, e somam ≈ 19 min 50 s. No ritmo normal, cada marco chega
 uns segundos antes. Se o relógio estiver **atrasado** num marco, use os
-cortes do fim; o ponto de controle mais importante é o **11:30** da
+cortes do fim; o ponto de controle mais importante é o **11:45** da
 demonstração.
 
 ---
@@ -49,25 +49,27 @@ demonstração.
   imagem da rede) "cada ponto é um aluno; as cores são grupos que o
   sistema encontrou sozinho".
 
-### 2 · Introdução — até 2:25
+### 2 · Introdução — até 2:15
 
 - **Na tela:** Inep: 6 em 10 deixaram o curso; 29% até o 2º ano; 65% no
   EaD. Depois, o problema e o objetivo.
-- **Deixas (4 cliques):** "seis em cada dez" ▸ "a saída acontece cedo" ▸
+- **Deixas (4 cliques):** Inep: "seis em cada dez, em dez anos" ▸ "a saída acontece cedo" ▸
   "no ensino a distância, 65%" ▸ "os dados já existem, mas são lidos como
   lista; e os modelos são caixa-preta" ▸ "o objetivo: só Teoria dos
   Grafos, sem IA; modelar, projetar, agrupar, medir".
 - **Ponte:** "vamos começar por um exemplo pequeno".
 
-### 3 · Uma disciplina, uma ligação — até 4:15
+### 3 · Uma disciplina, uma ligação — até 4:20
 
 - **Na tela:** os seis alunos e as três disciplinas; as ligações
   aparecendo; no fim, os nomes técnicos.
-- **Deixas (4 cliques):** universidade inventada, caso resolvido à mão ▸
-  Ana e Carla: "dividir uma disciplina liga dois alunos" ▸ Bruno e
-  Felipe também; nenhuma ligação é inventada ▸ "nem toda ligação é igual:
-  duas disciplinas pesam mais; turma lotada pesa menos" ▸ **nomes:**
-  grafo bipartido, projeção, alocação de recursos (Zhou).
+- **Deixas (4 cliques):** universidade inventada ▸ Ana e Carla:
+  "dividir uma disciplina liga dois alunos" ▸ Bruno e Felipe também;
+  nenhuma ligação é inventada ▸ "nem toda ligação é igual: duas
+  disciplinas pesam mais; turma lotada pesa menos" ▸ **nomes:** grafo =
+  vértices ligados por arestas, com peso; **bipartido** = dois tipos de
+  vértice, e a aresta (a matrícula) sempre liga aluno a disciplina, nunca
+  dois alunos; projeção; peso simples; alocação de recursos (Zhou).
 
 ### 4 · Os grupos e o lugar de cada aluno — até 5:40
 
@@ -86,49 +88,51 @@ demonstração.
   41 movimentos, *Q* = 0,53, ≈ 2 ms.
 - **Deixas (2 cliques):** *Q* = dentro dos grupos menos o acaso; acima de
   0,3 é bom ▸ Louvain junta: Diego → Elisa, Bruno → Ana, Carla, Felipe;
-  dois grupos ▸ 41 movimentos, 2 ms; Girvan–Newman corta, ~300× mais
-  lento.
+  dois grupos ▸ 41 movimentos, 2 ms; Girvan–Newman, em vez de juntar,
+  corta; ~300× mais lento.
 
 ---
 
-## Segunda voz · a centralidade e o sistema (≈ 7 min 15 s)
+## Segunda voz · a centralidade e o sistema (≈ 7 min 40 s)
 
-### 6 · Centralidade — até 8:20
+### 6 · Centralidade — até 8:30
 
 - **Entrada:** "Falta o lugar de cada aluno."
 - **Na tela:** a tabela grau · intermediação · autovetor; os papéis.
 - **Deixas (4 cliques):** "quem é importante na rede?" ▸ grau: a Carla
   com os cinco ▸ intermediação (Freeman): só pela Carla, o gargalo ▸
-  autovetor (Bonacich): o bloco denso ▸ papéis: Carla ponte, Felipe
-  periférico; nas disciplinas, os gargalos do currículo.
+  autovetor (Bonacich): o bloco denso ▸ papéis: **referência** (muito
+  ligado dentro do grupo), **ponte** (liga grupos), **periférico** (poucas
+  ligações); Carla ponte, Felipe periférico; nas disciplinas, os gargalos
+  do currículo.
 
-### 7 · O edugraph ao vivo — até 14:20
+### 7 · O edugraph ao vivo — até 14:45
 
-**Parte 1 · como funciona (≈ 2 min 50 s)**
+**Parte 1 · como funciona (≈ 2 min 55 s)**
 
 | Quando | Faça | Diga (deixa) |
 |---|---|---|
 | no slide | — | Python com NetworkX, FastAPI, React. Três módulos que não importam um ao outro; testes garantem a regra e a ausência de aprendizado de máquina. |
 | abrir | Alt+Tab; no tour, **Pular tour** | turma inventada de Computação, três áreas; área e desfecho fora do grafo |
-| Matrículas | ▶ com Louvain e pause | grafo bipartido; nota ≥ 50 vira aresta; 43 alunos, 8 disciplinas, 93 arestas |
+| Matrículas | ▶ com Louvain e pause | o grafo bipartido do exemplo, com a turma inteira: alunos à esquerda, disciplinas à direita, cada linha uma matrícula; nota ≥ 50 vira aresta; por isso 43 dos 45 alunos; 8 disciplinas, 93 arestas |
 | Projeção | clique na etapa | implementada pelo grupo, sem a função pronta; 337 ligações; as grossas ficam dentro das áreas |
-| Algoritmo | deixe tocar | a python-louvain só devolve o resultado pronto (todo mundo sozinho → grupos finais); escrevemos o mesmo algoritmo de Blondel para cada troca virar um passo; Q subindo |
-| Resultado | role até **Conferência** | "uma versão nossa poderia errar": só mostra o caminho, os números vêm da biblioteca, conferida a cada execução; mesma partição, Q 0,53 |
+| Algoritmo | deixe tocar | a python-louvain só devolve o resultado pronto, sem o meio do caminho; escrevemos o mesmo algoritmo de Blondel registrando cada troca; Q subindo |
+| Resultado | role até **Conferência** | "uma versão nossa poderia errar": só mostra o caminho, os números vêm da biblioteca, conferida a cada execução; os mesmos grupos, Q 0,53 |
 
 > **Ponto de controle:** ao voltar ao topo do painel, olhe o relógio. Se
-> passou de **11:30**, pule a Olívia.
+> passou de **11:45**, pule a Olívia.
 
-**Parte 2 · o que o sistema mostra (≈ 3 min 10 s)**
+**Parte 2 · o que o sistema mostra (≈ 3 min 20 s)**
 
 | Quando | Faça | O que aparece | Diga (deixa) |
 |---|---|---|---|
 | Os grupos | volte ao topo; em "Os grupos", **passe o mouse devagar** sobre cada um | o resto da turma se apaga; o grupo fica sozinho, com cor e forma | nome por contagem, sem modelo de linguagem: 87% Algoritmos, 73% Estruturas de Dados |
-| Grupo de Dados | pare em "Banco de Dados · Modelagem de Dados" | a descrição e os sinais do grupo | 5 dos 12 alunos com sinais de afastamento: por onde começar |
+| Grupo de Dados *(corte 2)* | pare em "Banco de Dados · Modelagem de Dados" | a descrição e os sinais do grupo | 5 dos 12 alunos com sinais de afastamento: por onde começar |
 | Alice T. | em "Possíveis talentos", **clique na Alice** | ela cresce, as ligações dela se destacam, o resto se apaga, a câmera aproxima; o painel abre a ficha | linha grossa = mais disciplinas em comum; 14 dos 18 colegas no próprio grupo; referência, média 82 contra 70, destaque em Estruturas de Dados: "a monitora natural" |
 | Olívia N. *(corte 1)* | filtro **Em atenção** (os quatro acendem); clique na Olívia | as ligações atravessam para outro grupo | ponte, a que mais espalha ligações; mais da metade dos 23 colegas fora do grupo; mesmo assim em atenção: nota 58, pouco ligada ao grupo |
-| Hugo G. | filtro **Risco de evasão** (os oito acendem); clique no Hugo | poucas ligações, todas finas, todas no próprio grupo | uma disciplina só; "a mesma nota da Olívia, 58, e um lugar completamente diferente"; risco = três sinais em desvios-padrão, pesos fixados antes |
+| Hugo G. | filtro **Risco de evasão** (os oito acendem); clique no Hugo | poucas ligações, todas finas, todas no próprio grupo | uma disciplina só; "a mesma nota da Olívia, 58, e um lugar completamente diferente"; risco = três sinais em desvios-padrão (o quanto o aluno se afasta da média da turma), pesos fixados antes |
 | limpar | desmarque o filtro; clique no fundo do grafo | o grafo volta ao normal | — |
-| Revelar | marque **Revelar** | as áreas plantadas | 100% dos alunos na área certa |
+| Revelar | marque **Revelar** | as áreas que o gerador criou | 100% dos alunos na área certa |
 | sair | Alt+Tab para os slides | — | — |
 
 **Se sobrar tempo** (fora da conta, ≈ 40 s cada):
@@ -141,27 +145,30 @@ demonstração.
 
 ---
 
-## Terceira voz · os resultados e o fecho (≈ 5 min 35 s)
+## Terceira voz · os resultados e o fecho (≈ 5 min 5 s)
 
-### 8 · Turma fictícia — até 15:50
+### 8 · Turma fictícia — até 16:20
 
 - **Na tela:** Tabela 4 do TCC; ao lado, *Q* 0,467 contra 0,208 ± 0,017.
 - **Deixas (3 cliques):** resposta conhecida, mede o acerto ▸ mistura
-  entre áreas; até 20%, o Louvain reproduz as áreas; pureza 86–100%,
-  milissegundos ▸ o Girvan–Newman se perde: 7 grupos com 50%, 28 com
+  entre áreas; pureza = fração no grupo da própria área; NMI =
+  concordância de 0 a 1; até 20%, o Louvain reproduz as áreas; pureza
+  86–100%, milissegundos ▸ o Girvan–Newman se perde: 7 grupos com 50%, 28 com
   100%; corta sem olhar o peso ▸ contra o acaso: 0,47 contra 0,21, quinze
   desvios; "na base real ele vai dizer o contrário".
 
-### 9 · Open University — até 17:00
+### 9 · Open University — até 17:15
 
 - **Na tela:** matrícula 0,773 contra 0,781; ambiente virtual 5 a 9× o
   acaso.
-- **Deixas (3 cliques):** pública, anônima, 28 mil alunos ▸ matrícula:
-  0,77 parece ótimo, mas o acaso dá 0,78; 92% num módulo só; o sistema
-  disse que não há grupo ▸ ambiente virtual: 5 a 9× o acaso ▸ o peso
-  decide: simples some, alocação de recursos mantém.
+- **Deixas (2 cliques):** pública, anônima, 28 mil alunos ▸ matrícula:
+  0,77 parece ótimo, mas o acaso dá 0,78; 92% num módulo só (módulo = a
+  disciplina deles); o sistema disse que não há grupo ▸ ambiente virtual:
+  5 a 9× o acaso.
+- **Fora da fala:** o achado da ponderação (simples some, alocação de
+  recursos mantém) fica para as perguntas.
 
-### 10 · O desfecho que o grafo nunca viu — até 18:10
+### 10 · O desfecho que o grafo nunca viu — até 18:20
 
 - **Na tela:** faixas de autovetor (89,3% · 52,6% · 18,4% · 10,5%; turma
   42,7%); pouco engajados 69%; "não é previsão".
@@ -169,7 +176,7 @@ demonstração.
   ▸ pouco engajados 69%; 197 de risco alto, 94% ▸ **não é previsão**:
   quem desiste para de acessar; aponta onde olhar.
 
-### 11 · Conclusão — até 19:30
+### 11 · Conclusão — até 19:25
 
 - **Na tela:** objetivo atendido; quatro achados; limitações e próximos
   passos.
@@ -178,7 +185,7 @@ demonstração.
   previsão, redes pequenas, Girvan–Newman não escala; próximos: dados
   brasileiros e as primeiras semanas.
 
-### 12 · Referências e encerramento — até 19:55
+### 12 · Referências e encerramento — até 19:50
 
 - **Na tela:** as 43 referências do TCC e o Inep; depois, o slide de
   perguntas.
@@ -193,8 +200,8 @@ demonstração.
 Corte nesta ordem:
 
 1. A Olívia na demonstração (≈ 35 s). No Hugo, diga só "tem nota 58".
-2. O achado da ponderação no slide 9 (≈ 15 s).
-3. A frase dos papéis no slide 6 (≈ 15 s).
+2. A parada no grupo de Dados na demonstração (≈ 15 s).
+3. No slide 6, a frase sobre os gargalos do currículo (≈ 5 s).
 
 ---
 
@@ -217,4 +224,7 @@ Corte nesta ordem:
     caminho; a nossa só anima e é conferida com ela a cada execução; os
     números vêm da biblioteca);
   - **se os sinais usam a nota** (sim, a nota de cada matrícula, que é o
-    peso da aresta; o que nunca entra é o desfecho).
+    peso da aresta; o que nunca entra é o desfecho);
+  - se o jeito de pesar muda o resultado (no ambiente virtual do OULAD,
+    sim: o peso simples cai abaixo do acaso; a alocação de recursos se
+    mantém).
