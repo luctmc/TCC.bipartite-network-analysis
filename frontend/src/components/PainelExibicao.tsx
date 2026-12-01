@@ -93,6 +93,22 @@ export function PainelExibicao(props: { exibicao: Exibicao; onAjustar: (parte: P
             Pausar ao fim de cada etapa
           </label>
           <p>A animação para em Matrículas, Projeção e Algoritmo e espera o ▶ (ou a barra de espaço).</p>
+          <h4 id="exibicao-texto">Texto no grafo</h4>
+          <div className="exibicao-tamanhos" role="radiogroup" aria-labelledby="exibicao-texto">
+            {([false, true] as const).map((maior) => (
+              <button
+                key={String(maior)}
+                type="button"
+                role="radio"
+                aria-checked={props.exibicao.textoMaior === maior}
+                className={props.exibicao.textoMaior === maior ? "ativo" : ""}
+                onClick={() => props.onAjustar({ textoMaior: maior })}
+              >
+                {maior ? "Maior" : "Automático"}
+              </button>
+            ))}
+          </div>
+          <p className="sem-recuo">O automático acompanha o tamanho da tela. Vale também no explorador.</p>
         </div>
       )}
     </div>

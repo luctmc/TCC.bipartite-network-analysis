@@ -152,6 +152,7 @@ export function LabView({
   redimensionarColuna,
   exibicao,
   ajustarExibicao,
+  ampliacao,
 }: {
   tema: "light" | "dark";
   abrirTour: (nome: NomeDoTour) => void;
@@ -162,6 +163,7 @@ export function LabView({
   redimensionarColuna: (lado: "esquerda" | "direita", largura: number | null) => void;
   exibicao: Exibicao;
   ajustarExibicao: (parte: Partial<Exibicao>) => void;
+  ampliacao: number;
 }) {
   const [opcoes, setOpcoes] = useState<LabOptions | null>(null);
   const [pedido, setPedido] = useState<LabRequest>(PADRAO);
@@ -376,7 +378,7 @@ export function LabView({
                   onClick={() => irParaEtapa(e.id)}
                 >
                   <span aria-hidden="true">{i + 1}</span>
-                  {e.nome}
+                  <b className="lab-etapa-nome">{e.nome}</b>
                 </button>
               ))}
             </div>
@@ -456,6 +458,7 @@ export function LabView({
                     nomes={nomes}
                     papeis={run.insight.roles}
                     realce={realce}
+                    ampliacao={ampliacao}
                   />
                 </ErrorBoundary>
               )}

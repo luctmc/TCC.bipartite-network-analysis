@@ -137,10 +137,13 @@ o grupo, e *Revelar o desfecho* cruza o grupo com `outcomes.csv`
   seleciona. A vizinhança do nó selecionado fica em destaque no grafo.
 - **Transição entre projeções**: os nós em comum partem da posição em
   que estavam.
-- **Rótulos**: disciplinas sempre com nome, quando o zoom deixa ler; alunos
+- **Rótulos**: disciplinas com nome, quando o zoom deixa ler; alunos
   (números de matrícula) só em grafos de até 40 nós. Acima disso, o nome
   aparece sob o mouse, no nó selecionado e nos vizinhos dele quando são até
-  15 — com mais, a lista fica no painel.
+  15 — com mais, a lista fica no painel. Até 600 nós, **nome que passaria por
+  cima de outro (ou de um nó) vai para cima do nó ou some** (`rotulos.ts`,
+  `useRotulos.ts`); os nós maiores escolhem primeiro e o mouse mostra o resto.
+  No laboratório todos os alunos têm nome, sob a mesma regra.
 - **Grafos grandes**: a API corta a resposta em 5.000 arestas por padrão
   pelo **esqueleto** (as k ligações mais fortes de cada nó, com o maior
   k que cabe), e a interface diz que cortou. Acima de
@@ -224,6 +227,16 @@ filetes. O título curto da aplicação e os três autores foram preservados.
   autores), o rodapé e as faixas encolhem e a legenda do laboratório fica em
   duas linhas: em 1366×650 o grafo passa de 610×190 px para 714×427 px, e
   com as duas colunas fechadas, para 1295×425 px.
+- **Telas e projetores:** nomes, nós e linhas do laboratório e os nomes do
+  explorador crescem com a área do grafo (fator de 1 a 1,5, nunca menores que
+  a referência), 15% a mais no modo apresentação e 30% com *Exibição → Texto
+  no grafo: Maior*, até 1,9 (`escala.ts`). Nas matrículas, a lista de alunos
+  se divide em colunas quando há largura, e o nome da disciplina quebra em
+  duas linhas em área estreita; o desenho da projeção se estica para a
+  proporção da tela (`lab/disposicao.ts`). Os nomes dos grupos ficam à frente
+  das ligações, dentro da tela e desviando de outros nomes e dos nós
+  (`cascas.ts`). Conferido de 1024×768 a 1920×1080, inclusive 1093×614 e
+  1536×864 (zoom de 125% do Windows).
 - **Estados e acessibilidade:** vazio com filete tracejado, carregamento com
   fio de progresso e erro textual legível; foco visível azul, contraste de
   tinta e papel e cor/forma redundantes. `MotionConfig reducedMotion="user"`

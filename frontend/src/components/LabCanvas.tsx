@@ -17,10 +17,14 @@ import cytoscape, { type Core, type ElementDefinition, type Position } from "cyt
 import fcose from "cytoscape-fcose";
 
 import { communityStyle, themeColor } from "../palette";
+import { disporMatriculas, enquadramento, esticar, FONTE_DO_LABORATORIO, type Ponto } from "../lab/disposicao";
 import { indicesDeCor, type Estado } from "../lab/frames";
 import type { CentralityMetric, LabRun, RoleId } from "../types";
 import { useCascas, type Casca } from "./cascas";
+import { fatorDoGrafo } from "./escala";
+import { useFator } from "./useFator";
 import { useRedimensionar } from "./useRedimensionar";
+import { larguraDoTexto, useRotulos } from "./useRotulos";
 import { CLASSES_DA_SELECAO, destacarSelecao, enquadrarGrupo, estiloDaSelecao } from "./selecao";
 
 cytoscape.use(fcose);
@@ -32,8 +36,6 @@ const TAMANHO_MAX = 26;
 const ZOOM_MAXIMO_DO_ENQUADRAMENTO = 2.4;
 /** Ao escolher um aluno, a câmera não passa deste zoom, mesmo com poucos vizinhos. */
 const ZOOM_MAXIMO_DA_SELECAO = 2.2;
-/** Acima disto, o nome do aluno não cabe no grafo e só aparece sob o mouse. */
-const MAX_ALUNOS_ROTULADOS = 60;
 const DURACAO_MOVIMENTO_MS = 700;
 
 const movimentoReduzido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,11 +65,13 @@ interface LabCanvasProps {
   papeis: Record<string, { role: RoleId }>;
   /** Alunos em destaque (filtro de sinais); os demais ficam apagados. */
   realce: ReadonlySet<string> | null;
+  /** Ampliação pedida a mais (apresentação, "Texto no grafo: maior"). */
+  ampliacao: number;
 }
 
 /** Tudo o que se calcula uma vez por rodada. */
 interface Montagem {
-  colunas: Map<string, Position>;
+  /** Posições por força, como o layout as deu; cada tela as estica a seu modo. */
   projecao: Map<string, Position>;
   mantidos: Set<string>;
   idsBip: string[];
@@ -77,21 +81,6 @@ interface Montagem {
 }
 
 const comparar = (a: string, b: string) => a.localeCompare(b, "pt-BR");
-
-function posicoesDasColunas(run: LabRun): Map<string, Position> {
-  const alunos = [...run.bipartite.students].sort((a, b) => comparar(a.label, b.label));
-  const disciplinas = [...run.bipartite.disciplines].sort((a, b) => comparar(a.label, b.label));
-  const altura = Math.max(360, alunos.length * 15);
-  const saida = new Map<string, Position>();
-  alunos.forEach((a, i) => {
-    saida.set(a.id, { x: 0, y: alunos.length > 1 ? (i * altura) / (alunos.length - 1) : altura / 2 });
-  });
-  const passo = Math.min(70, altura / Math.max(disciplinas.length, 1));
-  disciplinas.forEach((d, i) => {
-    saida.set(d.id, { x: 600, y: altura / 2 + (i - (disciplinas.length - 1) / 2) * passo });
-  });
-  return saida;
-}
 
 /** Posição da projeção por força, calculada à parte para não mexer no grafo visível. */
 function posicoesDaProjecao(run: LabRun): Map<string, Position> {
@@ -132,7 +121,7 @@ function posicoesDaProjecao(run: LabRun): Map<string, Position> {
   return saida;
 }
 
-function elementos(run: LabRun, colunas: Map<string, Position>): {
+function elementos(run: LabRun): {
   lista: ElementDefinition[];
   idsBip: string[];
   idsProj: string[];
@@ -145,13 +134,11 @@ function elementos(run: LabRun, colunas: Map<string, Position>): {
   for (const s of run.bipartite.students) {
     lista.push({
       data: { id: s.id, label: s.label, kind: "student", size: TAMANHO_ALUNO },
-      position: { ...colunas.get(s.id)! },
     });
   }
   for (const d of run.bipartite.disciplines) {
     lista.push({
       data: { id: d.id, label: d.label, kind: "discipline", size: TAMANHO_ALUNO + 4 },
-      position: { ...colunas.get(d.id)! },
     });
   }
 
@@ -186,7 +173,7 @@ function elementos(run: LabRun, colunas: Map<string, Position>): {
   return { lista, idsBip, idsProj, idsRemovidas };
 }
 
-function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.StylesheetJson {
+function estilo(cy: () => Core | null, tema: string, run: LabRun, fator: number): cytoscape.StylesheetJson {
   const claro = tema === "light";
   const cor = {
     aluno: themeColor("--node-student", "#56B4E9"),
@@ -204,12 +191,6 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
   const maximo = Math.max(...pesos, 1);
   const relativo = (e: cytoscape.EdgeSingular) =>
     maximo > minimo ? (Number(e.data("weight")) - minimo) / (maximo - minimo) : 0.5;
-  // Em tela estreita os nomes dos alunos se sobrepõem: só aparecem ao tocar ou passar o mouse.
-  const larga = (cy()?.width() ?? 1000) >= 560;
-  const rotulado =
-    (run.bipartite.students.length <= MAX_ALUNOS_ROTULADOS && larga) ||
-    run.projection.side === "discipline";
-
   return [
     {
       selector: "node",
@@ -217,14 +198,15 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
         "background-color": cor.neutro,
         width: "data(size)",
         height: "data(size)",
-        label: rotulado ? "data(label)" : "",
+        // Todos têm nome; os que se sobreporiam somem (`useRotulos`).
+        label: "data(label)",
         "font-family": FONTE,
-        "font-size": px(11.5),
+        "font-size": px(FONTE_DO_LABORATORIO * fator),
         "font-weight": 600,
         color: cor.texto,
         "text-valign": "bottom",
-        "text-margin-y": px(8),
-        "text-outline-width": px(2),
+        "text-margin-y": px(5 * fator),
+        "text-outline-width": px(2 * fator),
         "text-outline-color": cor.folha,
         "text-outline-opacity": 1,
         "min-zoomed-font-size": 6,
@@ -247,7 +229,6 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
       style: {
         "background-color": cor.disciplina,
         shape: "round-rectangle",
-        label: "data(label)",
       } as unknown as cytoscape.Css.Node,
     },
     {
@@ -263,7 +244,7 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
       style: {
         "text-halign": "left",
         "text-valign": "center",
-        "text-margin-x": px(-9),
+        "text-margin-x": px(-6 * fator),
         "text-margin-y": 0,
       } as unknown as cytoscape.Css.Node,
     },
@@ -272,9 +253,20 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
       style: {
         "text-halign": "right",
         "text-valign": "center",
-        "text-margin-x": px(9),
+        "text-margin-x": px(6 * fator),
         "text-margin-y": 0,
       } as unknown as cytoscape.Css.Node,
+    },
+    {
+      selector: "node.quebra",
+      style: {
+        "text-wrap": "wrap",
+        "text-max-width": px(96 * fator),
+      } as unknown as cytoscape.Css.Node,
+    },
+    {
+      selector: "node.rotulo-acima",
+      style: { "text-valign": "top", "text-margin-y": px(-4 * fator) } as unknown as cytoscape.Css.Node,
     },
     {
       selector: "node.oculto",
@@ -292,12 +284,12 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
     },
     {
       selector: "edge.bip",
-      style: { width: px(1.1), opacity: 0.34 } as unknown as cytoscape.Css.Edge,
+      style: { width: px(1.1 * fator), opacity: 0.34 } as unknown as cytoscape.Css.Edge,
     },
     {
       selector: "edge.proj",
       style: {
-        width: (e: cytoscape.EdgeSingular) => (0.7 + relativo(e) * 3.6) / zoom(),
+        width: (e: cytoscape.EdgeSingular) => ((0.7 + relativo(e) * 3.6) * fator) / zoom(),
         opacity: (e: cytoscape.EdgeSingular) => 0.1 + relativo(e) * 0.26,
       } as unknown as cytoscape.Css.Edge,
     },
@@ -312,7 +304,7 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
       selector: "edge.piscando",
       style: {
         "line-color": "#D55E00",
-        width: px(3),
+        width: px(3 * fator),
         opacity: 0.95,
         "z-index": 30,
       } as unknown as cytoscape.Css.Edge,
@@ -349,17 +341,25 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun): cytoscape.Sty
       relativo,
       classeRotulo: "vizinho-rotulo",
     }),
+    { selector: "node.sem-rotulo", style: { "text-opacity": 0 } },
+    // Sob o mouse ou escolhido, o nome aparece sempre.
+    { selector: "node.realce, node:selected", style: { "text-opacity": 1 } },
   ];
 }
 
 export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function LabCanvas(
-  { run, estado, metrica, tema, selected, onSelect, foco, papel, bolhas, plantadas, nomes, papeis, realce },
+  { run, estado, metrica, tema, selected, onSelect, foco, papel, bolhas, plantadas, nomes, papeis, realce, ampliacao },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
   const montagemRef = useRef<Montagem | null>(null);
-  const posicaoRef = useRef<"colunas" | "projecao" | null>(null);
+  /** Etapa e tamanho para os quais os nós estão arrumados. */
+  const arrumadoRef = useRef<string | null>(null);
+  const fator = useFator(hostRef, ampliacao);
+  /** Sobe quando a caixa do grafo muda de tamanho. */
+  const [medida, setMedida] = useState(0);
+  const planoRef = useRef<() => Plano | null>(() => null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const [cy, setCy] = useState<Core | null>(null);
@@ -369,19 +369,26 @@ export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function La
     () => ({
       aproximar: () => cyRef.current?.zoom({ level: cyRef.current.zoom() * 1.25, renderedPosition: centro(cyRef.current) }),
       afastar: () => cyRef.current?.zoom({ level: cyRef.current.zoom() / 1.25, renderedPosition: centro(cyRef.current) }),
-      centralizar: () => cyRef.current && enquadrar(cyRef.current, false),
+      centralizar: () => {
+        const plano = planoRef.current();
+        if (cyRef.current && plano) arrumar(cyRef.current, plano, false);
+      },
     }),
     [],
   );
+  planoRef.current = () => {
+    const instancia = cyRef.current;
+    const m = montagemRef.current;
+    return instancia && m ? planejar(instancia, m, run, estado.etapa !== "matriculas", fator) : null;
+  };
 
-  useRedimensionar(hostRef, cyRef, (instancia) => enquadrar(instancia, false));
+  useRedimensionar(hostRef, cyRef, () => setMedida((m) => m + 1));
 
   // 1. Um Cytoscape por rodada.
   useEffect(() => {
     if (!hostRef.current) return;
-    const colunas = posicoesDasColunas(run);
     const projecao = posicoesDaProjecao(run);
-    const { lista, idsBip, idsProj, idsRemovidas } = elementos(run, colunas);
+    const { lista, idsBip, idsProj, idsRemovidas } = elementos(run);
     const instancia = cytoscape({
       container: hostRef.current,
       elements: lista,
@@ -391,16 +398,16 @@ export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function La
       minZoom: 0.1,
       maxZoom: 5,
     });
-    instancia.style(estilo(() => instancia, tema, run));
+    const inicial = fatorDoGrafo(hostRef.current.clientWidth, hostRef.current.clientHeight, ampliacao);
+    instancia.style(estilo(() => instancia, tema, run, inicial));
     montagemRef.current = {
-      colunas,
       projecao,
       mantidos: new Set(run.projection.nodes.map((n) => n.id)),
       idsBip,
       idsProj,
       idsRemovidas,
     };
-    posicaoRef.current = null;
+    arrumadoRef.current = null;
 
     let quadro = 0;
     instancia.on("zoom", () => {
@@ -425,22 +432,31 @@ export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function La
       cyRef.current = null;
       setCy(null);
     };
-    // O tema é lido ao montar; a troca é tratada no efeito seguinte.
+    // Tema e ampliação são lidos ao montar; a troca é tratada no efeito seguinte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
 
   useEffect(() => {
     const instancia = cyRef.current;
-    if (instancia) instancia.style(estilo(() => instancia, tema, run));
-  }, [tema, run]);
+    if (instancia) instancia.style(estilo(() => instancia, tema, run, fator));
+  }, [tema, run, fator]);
+
+  const selecionadoRef = useRef(selected);
+  selecionadoRef.current = selected;
 
   // 2. O estado do quadro: o que aparece, onde está e de que cor.
   useEffect(() => {
     const instancia = cyRef.current;
     const m = montagemRef.current;
     if (!instancia || !m) return;
-    aplicar(instancia, m, run, estado, metrica, posicaoRef);
-  }, [cy, run, estado, metrica]);
+    const rearrumou = aplicar(instancia, m, run, estado, metrica, fator, arrumadoRef);
+    // Com um aluno escolhido, a câmera continua nele depois de a tela mudar.
+    const escolhido = selecionadoRef.current;
+    if (rearrumou && escolhido) {
+      const alvo = instancia.getElementById(escolhido);
+      if (alvo.nonempty()) enquadrarGrupo(instancia, alvo.closedNeighborhood().nodes().not(".oculto"), ZOOM_MAXIMO_DA_SELECAO);
+    }
+  }, [cy, run, estado, metrica, fator, medida]);
 
   // 3. Foco, papel e seleção: só classes, sem refazer nada.
   useEffect(() => {
@@ -491,7 +507,8 @@ export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function La
       const visiveis = alvo.connectedEdges().not(".oculto");
       enquadrarGrupo(instancia, alvo.union(visiveis.connectedNodes()), ZOOM_MAXIMO_DA_SELECAO);
     } else if (antes) {
-      enquadrar(instancia, true);
+      const plano = planoRef.current();
+      if (plano) instancia.animate({ zoom: plano.zoom, pan: { ...plano.pan } }, { duration: DURACAO_MOVIMENTO_MS });
     }
   }, [cy, selected]);
 
@@ -537,7 +554,8 @@ export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function La
     }
     return saida;
   }, [bolhas, plantadas, estado.grupos, estado.etapa, run, nomes]);
-  useCascas(cy, cascas, tema);
+  useCascas(cy, cascas, tema, fator);
+  useRotulos(cy, "vizinho-rotulo");
 
   return (
     <div className="graph-view">
@@ -554,59 +572,61 @@ export const LabCanvas = forwardRef<LabCanvasHandle, LabCanvasProps>(function La
 
 const centro = (instancia: Core) => ({ x: instancia.width() / 2, y: instancia.height() / 2 });
 
-function enquadrar(instancia: Core, animar: boolean) {
-  const visiveis = instancia.elements().not(".oculto");
-  if (visiveis.empty()) return;
-  const padding = instancia.width() < 600 ? 28 : 56;
-  const caixa = visiveis.boundingBox({});
-  const nivel = Math.max(
-    instancia.minZoom(),
-    Math.min(
-      ZOOM_MAXIMO_DO_ENQUADRAMENTO,
-      (instancia.width() - 2 * padding) / Math.max(caixa.w, 1),
-      (instancia.height() - 2 * padding) / Math.max(caixa.h, 1),
-    ),
-  );
-  const pan = {
-    x: instancia.width() / 2 - nivel * (caixa.x1 + caixa.w / 2),
-    y: instancia.height() / 2 - nivel * (caixa.y1 + caixa.h / 2),
-  };
-  instancia.stop();
-  if (animar && !movimentoReduzido()) {
-    instancia.animate({ zoom: nivel, pan }, { duration: DURACAO_MOVIMENTO_MS, easing: "ease-in-out" });
-  } else {
-    instancia.viewport({ zoom: nivel, pan });
-  }
+const ordenados = (nos: { id: string; label: string }[]) =>
+  [...nos].sort((a, b) => comparar(a.label, b.label));
+
+/** Para onde vai cada nó, e com que câmera, na etapa e no tamanho de agora. */
+interface Plano {
+  posicoes: Map<string, Position>;
+  zoom: number;
+  pan: Ponto;
+  /** Largura máxima do nome da disciplina nas matrículas, se ele precisa quebrar. */
+  quebra: number | null;
 }
 
-/**
- * Enquadra um conjunto de posições **de destino**, não as de agora: durante a
- * troca de grafo os nós ainda estão em trânsito, e o enquadramento pela caixa
- * deles sairia pequeno e fora do centro.
- */
-function vistaPara(instancia: Core, pontos: Position[], margem: { x: number; y: number }, animar: boolean) {
-  if (pontos.length === 0) return;
-  const xs = pontos.map((p) => p.x);
-  const ys = pontos.map((p) => p.y);
-  const x1 = Math.min(...xs);
-  const x2 = Math.max(...xs);
-  const y1 = Math.min(...ys);
-  const y2 = Math.max(...ys);
-  const nivel = Math.max(
-    instancia.minZoom(),
-    Math.min(
-      ZOOM_MAXIMO_DO_ENQUADRAMENTO,
-      (instancia.width() - 2 * margem.x) / Math.max(x2 - x1, 1),
-      (instancia.height() - 2 * margem.y) / Math.max(y2 - y1, 1),
-    ),
-  );
-  const pan = {
-    x: instancia.width() / 2 - nivel * ((x1 + x2) / 2),
-    y: instancia.height() / 2 - nivel * ((y1 + y2) / 2),
-  };
+function planejar(instancia: Core, m: Montagem, run: LabRun, naProjecao: boolean, fator: number): Plano {
+  const area = { largura: instancia.width(), altura: instancia.height(), fator };
+  if (!naProjecao) {
+    const alunos = ordenados(run.bipartite.students);
+    const disciplinas = ordenados(run.bipartite.disciplines);
+    const maior = (nos: { label: string }[]) =>
+      Math.max(0, ...nos.map((n) => larguraDoTexto(n.label, FONTE_DO_LABORATORIO * fator)));
+    const colunas = disporMatriculas(
+      area,
+      alunos.map((n) => n.id),
+      disciplinas.map((n) => n.id),
+      { aluno: maior(alunos), disciplina: maior(disciplinas) },
+    );
+    return { posicoes: colunas.posicoes, zoom: 1, pan: { x: 0, y: 0 }, quebra: colunas.quebraDisciplinas };
+  }
+  const mantidas = new Map([...m.projecao].filter(([id]) => m.mantidos.has(id)));
+  // As margens guardam lugar para os nomes (dos grupos em cima, dos nós em volta)
+  // e, embaixo, para o aviso de etapa concluída.
+  const margens = { lado: 48 * fator, topo: 52 * fator, base: 52 + 12 * fator };
+  const proporcao =
+    Math.max(1, area.largura - 2 * margens.lado) / Math.max(1, area.altura - margens.topo - margens.base);
+  const posicoes = esticar(mantidas, proporcao);
+  const vista = enquadramento([...posicoes.values()], area, margens, {
+    minimo: instancia.minZoom(),
+    maximo: ZOOM_MAXIMO_DO_ENQUADRAMENTO,
+  });
+  return { posicoes, ...vista, quebra: null };
+}
+
+/** Leva os nós e a câmera ao plano, animando ou saltando. */
+function arrumar(instancia: Core, plano: Plano, animar: boolean) {
+  const comAnimacao = animar && !movimentoReduzido();
   instancia.stop(true);
-  if (animar) instancia.animate({ zoom: nivel, pan }, { duration: DURACAO_MOVIMENTO_MS, easing: "ease-in-out" });
-  else instancia.viewport({ zoom: nivel, pan });
+  instancia.nodes().forEach((n) => {
+    const destino = plano.posicoes.get(n.id());
+    if (!destino) return;
+    n.stop(true);
+    if (comAnimacao) n.animate({ position: destino }, { duration: DURACAO_MOVIMENTO_MS, easing: "ease-in-out" });
+    else n.position(destino);
+  });
+  const vista = { zoom: plano.zoom, pan: { ...plano.pan } };
+  if (comAnimacao) instancia.animate(vista, { duration: DURACAO_MOVIMENTO_MS, easing: "ease-in-out" });
+  else instancia.viewport(vista);
 }
 
 /** Tamanho de cada nó pela métrica, entre o menor e o maior score. */
@@ -634,12 +654,15 @@ function aplicar(
   run: LabRun,
   estado: Estado,
   metrica: CentralityMetric | null,
-  posicaoRef: { current: "colunas" | "projecao" | null },
-) {
+  fator: number,
+  arrumado: { current: string | null },
+): boolean {
   const etapa = estado.etapa;
   const naProjecao = etapa !== "matriculas";
   const alvo = naProjecao ? "projecao" : "colunas";
-  const posicoes = naProjecao ? m.projecao : m.colunas;
+  const plano = planejar(instancia, m, run, naProjecao, fator);
+  // Com a câmera afastada, os nós crescem para continuar do tamanho de leitura.
+  const ampliar = fator / Math.min(1, Math.max(0.6, plano.zoom));
   const indices = estado.grupos
     ? indicesDeCor(estado.grupos, run.result.membership, etapa === "resultado")
     : null;
@@ -660,7 +683,11 @@ function aplicar(
       } else {
         n.removeClass("comunidade");
       }
-      n.data("size", tamanho?.get(id) ?? (n.data("kind") === "student" ? TAMANHO_ALUNO : TAMANHO_ALUNO + 4));
+      n.toggleClass("quebra", !naProjecao && plano.quebra !== null && n.data("kind") === "discipline");
+      if (!naProjecao) n.removeClass("rotulo-acima");
+      const base = tamanho?.get(id) ?? (n.data("kind") === "student" ? TAMANHO_ALUNO : TAMANHO_ALUNO + 4);
+      // Nas colunas, um aluno não pode ser maior que o espaço entre as linhas.
+      n.data("size", naProjecao ? base * ampliar : Math.min(base, 12) * fator);
     });
 
     m.idsBip.forEach((id, i) => {
@@ -687,22 +714,13 @@ function aplicar(
     });
   });
 
-  // Posições: anima ao trocar de grafo; fora de ordem (arrastar o controle), salta.
-  if (posicaoRef.current !== alvo) {
-    const primeira = posicaoRef.current === null;
-    posicaoRef.current = alvo;
-    instancia.stop(true);
-    const animar = !primeira && !movimentoReduzido();
-    const destinos: Position[] = [];
-    instancia.nodes().forEach((n) => {
-      const destino = posicoes.get(n.id());
-      if (!destino) return;
-      if (naProjecao ? m.mantidos.has(n.id()) : true) destinos.push(destino);
-      if (animar) n.animate({ position: destino }, { duration: DURACAO_MOVIMENTO_MS, easing: "ease-in-out" });
-      else n.position(destino);
-    });
-    // As colunas levam o nome dos nós dos lados; a projeção, só a folga da bolha.
-    const folga = Math.min(150, instancia.width() * 0.2);
-    vistaPara(instancia, destinos, naProjecao ? { x: 50, y: 50 } : { x: folga, y: 40 }, animar);
+  // Posições: anima ao trocar de grafo; ao mudar o tamanho da tela, salta.
+  const onde = `${alvo} ${instancia.width()}x${instancia.height()} ${fator}`;
+  if (arrumado.current !== onde) {
+    const trocouDeGrafo = arrumado.current !== null && !arrumado.current.startsWith(alvo);
+    arrumado.current = onde;
+    arrumar(instancia, plano, trocouDeGrafo);
+    return true;
   }
+  return false;
 }

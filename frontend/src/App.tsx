@@ -24,6 +24,7 @@ import { ApiError, api } from "./api";
 import { Alca, useColunas } from "./components/Alca";
 import { Divisor } from "./components/Divisor";
 import { limitarLargura } from "./components/larguras";
+import { ampliacaoDoGrafo } from "./components/escala";
 import { CommunityLegend, LegendaDeDesfecho } from "./components/CommunityLegend";
 import { ControlesZoom } from "./components/ControlesZoom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -112,6 +113,7 @@ export default function App() {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const [apresentando, setApresentando] = useState(false);
   const { exibicao, ajustarExibicao } = useExibicao();
+  const ampliacao = ampliacaoDoGrafo(exibicao.textoMaior, apresentando);
   /** Tour aberto agora, se houver. O de cada tela abre sozinho na primeira visita. */
   const [tour, setTour] = useState<NomeDoTour | null>(null);
   const tourForcado = useRef(false);
@@ -437,6 +439,7 @@ export default function App() {
           redimensionarColuna={redimensionar}
           exibicao={exibicao}
           ajustarExibicao={ajustarExibicao}
+          ampliacao={ampliacao}
         />
       ) : (
       <>
@@ -462,7 +465,7 @@ export default function App() {
                     <GraphView ref={grafoRef} graph={dadosGrafo} membership={membership}
                       sizeBy={metricaAtiva} tema={tema} selected={selecionado} onSelect={setSelecionado}
                       foco={foco} papel={papel} papeis={leitura?.roles ?? null} realce={realce}
-                      nomes={nomesDasComunidades} bolhas={bolhas} />
+                      nomes={nomesDasComunidades} bolhas={bolhas} ampliacao={ampliacao} />
                   </ErrorBoundary>
                 )}
               </motion.div>

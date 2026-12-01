@@ -316,7 +316,8 @@ code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 
 .graph-view { isolation: isolate; }
 .graph-canvas { z-index: 1; }
-.cascas-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.cascas-canvas, .cascas-nomes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.cascas-nomes { z-index: 2; }
 
 .opcao { display: flex; align-items: center; gap: 9px; margin: 10px 0 0; font-size: 14px; cursor: pointer; }
 .opcao input { width: 16px; height: 16px; accent-color: var(--text); }
@@ -372,6 +373,21 @@ code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .exibicao-painel { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; width: 272px; padding: 12px 14px 14px; border: 1px solid var(--rule-control); border-radius: 8px; background: var(--sheet); box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); }
 .exibicao-painel h3 { margin: 0; font: 600 15px var(--serif); }
 .exibicao-painel p { margin: 6px 0 0 25px; color: var(--text-muted); font-size: 12.5px; line-height: 1.4; }
+.exibicao-painel p.sem-recuo { margin-left: 0; }
+.exibicao-painel h4 { margin: 14px 0 6px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.lab-controle .exibicao-tamanhos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lab-controle .exibicao-tamanhos button.ativo { background: var(--text); border-color: var(--text); color: var(--paper); }
+
+/* O nome da etapa herda o peso do botão. */
+.lab-etapa-chip { position: relative; }
+.lab-etapa-nome { font-weight: inherit; }
+.app.apresentando .lab-etapa-chip { font-size: 16px; }
+.app.apresentando .lab-algoritmo button { font-size: 15px; }
+/* Figura muito estreita: só a etapa atual mostra o nome; as outras, o número. */
+@container (max-width: 520px) {
+  .lab-etapa-chip:not(.ativa) { gap: 0; padding-right: 5px; }
+  .lab-etapa-chip:not(.ativa) .lab-etapa-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* Pausa entre etapas: aviso no canto da figura, longe do zoom. */
 .lab-continuar { position: absolute; z-index: 5; left: 0; bottom: 16px; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 120px); padding: 6px 6px 6px 14px; border: 1px solid var(--rule-control); border-radius: 999px; background: var(--sheet); box-shadow: 0 6px 18px rgb(0 0 0 / 0.12); font-size: 14px; }
@@ -665,7 +681,7 @@ code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
   .lab-etapa-chip { padding-top: 2px; padding-bottom: 2px; font-size: 13px; }
   .lab-controle { padding: 6px 0; }
   .legenda-fig { padding: 6px 0 8px; font-size: 13px; line-height: 1.4; }
-  .lab-legenda { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lab-legenda { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; padding-bottom: 0; }
   .nota-lateral, .lab-lateral { padding-top: 14px; }
   .lab-recalculando, .lab-pendente { top: 8px; }
   .lab-continuar { bottom: 10px; }
