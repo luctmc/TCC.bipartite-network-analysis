@@ -34,7 +34,7 @@
 > termina dando o nome técnico do que se viu. Nos resultados, a
 > demonstração ao vivo é onde entram as partes técnicas do sistema.
 >
-> **Tempo:** a fala soma ≈ 2.050 palavras. Contada a **120 palavras por
+> **Tempo:** a fala soma ≈ 2.100 palavras. Contada a **120 palavras por
 > minuto**, um ritmo bem calmo, dá ≈ 17 min; com os cliques e as esperas
 > da demonstração, **≈ 20 min**. No ritmo normal de fala, 130 a 140
 > palavras por minuto, fica perto de **18 min**. Para não depender disso,
@@ -50,6 +50,13 @@
 > - **▸** marca um clique (o próximo item ou animação). Num slide sem
 >   animação, é só uma pausa curta.
 > - *Itálico entre colchetes* é ação ou lembrete, não se fala.
+>
+> **Como falar sem soar decorado:** o texto já está escrito como se
+> fala, com frases curtas e uma ideia por vez. Mesmo assim, não decore as
+> frases. Decore a **ordem**, os **números** e os **nomes**; o resto, diga
+> com as suas palavras. Na demonstração, narre o que a mão faz ("quando
+> eu clico na Alice…"). Se esquecer uma frase, siga em frente: o slide
+> segura. "A gente" e "nós" convivem bem na fala; não precisa escolher.
 >
 > **Os números são os do texto do TCC** (`TCC_Grupo_16.pdf`, 28/11/2026):
 > a Tabela 4, a turma padrão da seção 3 e os resultados do OULAD. A única
@@ -73,8 +80,8 @@ deixa cada um com 5 a 7 minutos e com começo, meio e fim próprios:
 
 | Bloco | Slides | Tempo |
 |---|---|---|
-| **Primeira voz:** o problema, a ideia e os grupos | 1 a 5 | ≈ 7 min 5 s |
-| **Segunda voz:** a centralidade e o sistema (quem pilota o computador) | 6 e 7 | ≈ 7 min 40 s |
+| **Primeira voz:** o problema, a ideia e os grupos | 1 a 5 | ≈ 7 min 10 s |
+| **Segunda voz:** a centralidade e o sistema (quem pilota o computador) | 6 e 7 | ≈ 7 min 45 s |
 | **Terceira voz:** os resultados e o fecho | 8 a 12 e encerramento | ≈ 5 min 5 s |
 
 A troca de voz é um bom lugar para respirar: quem entra repete a última
@@ -82,47 +89,47 @@ ideia de quem saiu ("Então, como o sistema encontra esses grupos?").
 
 ---
 
-## Slide 1 · Capa · ≈ 35 s
+## Slide 1 · Capa · ≈ 40 s
 
 **Na tela:** título do TCC, os três nomes com RA e o orientador.
 *[Se a capa tiver a imagem da rede de alunos, como na apresentação HTML,
 use a segunda metade da fala; se não, pare em "Valdo".]*
 
-Boa noite a todos. Somos o Grupo 16, os nossos nomes estão na tela, e
-vamos apresentar o nosso Trabalho de Conclusão de Curso: análise
-topológica e detecção de comunidades em redes complexas, orientado pelo
-professor Clayton Valdo. Essa imagem é um mapa de alunos. Cada ponto é
-um aluno, e as cores são grupos que o nosso sistema encontrou sozinho.
-Até o fim da apresentação, todo mundo aqui vai saber ler esse mapa.
+Boa noite a todos. Nós somos o Grupo 16, os nossos nomes estão aí na
+tela, e o nosso trabalho é sobre análise topológica e detecção de
+comunidades em redes complexas, com orientação do professor Clayton
+Valdo. Essa imagem é um mapa de alunos. Cada pontinho é um aluno, e cada
+cor é um grupo que o nosso sistema encontrou sozinho. A ideia é que, até
+o final, todo mundo aqui consiga ler esse mapa.
 
 ---
 
-## Slide 2 · Introdução · ≈ 1 min 35 s
+## Slide 2 · Introdução · ≈ 1 min 40 s
 
 **Na tela:** o número do Inep em destaque (6 de cada 10 deixaram o
 curso; 29% até o 2º ano; 65% no ensino a distância), com a fonte; depois,
 o problema e o objetivo em uma frase cada.
 
-Começamos pelo problema. Segundo o Censo da Educação Superior, do Inep,
-de cada dez alunos que entraram na graduação em 2015, seis deixaram o
-curso em que ingressaram, em dez anos.
+Vou começar pelo problema. O Inep acompanhou quem entrou na graduação em
+2015. Dez anos depois, de cada dez alunos, seis tinham deixado o curso.
 
-▸ E quase três em cada dez já tinham saído até o fim do segundo ano. A
-saída acontece cedo, justamente quando ainda daria para agir.
+▸ E quase três em cada dez já tinham saído até o fim do segundo ano. Ou
+seja, cedo, quando ainda dava para agir.
 
-▸ No ensino a distância, que é o caso da base real que usamos, chega a
-65%.
+▸ No ensino a distância, que é o caso da base real que a gente usou,
+chega a 65%.
 
-▸ E a instituição já tem os dados para perceber isso antes: as
-matrículas, as notas, os acessos ao ambiente virtual. Mas lê tudo como
-uma lista, um aluno por linha, ou usa modelos de previsão que funcionam
-como caixa-preta: dão uma resposta, mas não explicam o porquê.
+▸ Só que a instituição já tem os dados para perceber isso antes: as
+matrículas, as notas, os acessos ao ambiente virtual. O problema é como
+eles são lidos. Ou viram uma lista, um aluno por linha, ou entram num
+modelo de previsão que é caixa-preta: dá uma resposta, mas não diz por
+quê.
 
-▸ Por isso, o nosso objetivo foi construir um sistema que encontre
-grupos de alunos e posições críticas usando apenas Teoria dos Grafos,
-sem inteligência artificial, de um jeito que qualquer pessoa consiga
-conferir. São quatro passos: modelar, projetar, agrupar e medir. Para
-mostrar como, vamos começar por um exemplo pequeno.
+▸ Então o nosso objetivo foi construir um sistema que encontre grupos de
+alunos e posições críticas só com Teoria dos Grafos, sem inteligência
+artificial, e que qualquer pessoa consiga conferir. São quatro passos:
+modelar, projetar, agrupar e medir. E, para mostrar como, vamos começar
+por um exemplo bem pequeno.
 
 ---
 
@@ -135,78 +142,78 @@ técnicos: grafo (vértices, arestas, peso), grafo bipartido (alunos de um
 lado, disciplinas do outro, arestas só entre os dois lados), projeção,
 peso simples e alocação de recursos (Zhou *et al.*, 2007).
 
-Imaginem uma universidade inventada, com seis alunos de Análise e
+Pensem numa universidade inventada, com seis alunos de Análise e
 Desenvolvimento de Sistemas, a ADS, e de Engenharia Elétrica, em três
 disciplinas.
 
-▸ A Ana, de ADS, e a Carla, de Engenharia Elétrica, cursam Sistemas de
-Computação. Isso cria uma ligação entre elas. Essa é a ideia central do
-trabalho: dividir uma disciplina liga dois alunos. ▸ Bruno e Felipe
-também estão nessa disciplina, e todos ficam ligados. Nenhuma ligação é
-inventada: cada uma vem de uma matrícula.
+▸ A Ana, que é de ADS, e a Carla, que é da Elétrica, fazem Sistemas de
+Computação. Isso cria uma ligação entre as duas. E essa é a ideia
+central do trabalho: dividiu disciplina, ficou ligado. ▸ O Bruno e o
+Felipe também fazem essa, então todo mundo ali fica ligado.
 
-▸ Mas nem toda ligação é igual. Ana e Bruno dividem duas disciplinas,
-então a ligação deles é mais forte. E dividir uma turma lotada diz menos
-do que dividir uma pequena: Sistemas de Computação é a mais cheia, então
-as ligações que vêm só dela ficam mais finas.
+▸ Mas nem toda ligação pesa igual. A Ana e o Bruno dividem duas
+disciplinas, então a ligação deles é mais forte. E dividir uma turma
+lotada diz menos do que dividir uma pequena. Sistemas de Computação é a
+mais cheia, por isso as ligações que vêm só dela ficam mais finas.
 
-▸ Na Teoria dos Grafos, tudo isso tem nome. Um grafo é um conjunto de
-pontos, os vértices, ligados por linhas, as arestas; cada aresta pode
-ter um peso, que diz a força da ligação. Aqui há dois tipos de vértice,
-alunos e disciplinas, e cada aresta é uma matrícula: ela sempre liga um
-aluno a uma disciplina, nunca dois alunos. Esse é o grafo bipartido.
-Ligar os alunos direto, pelas disciplinas em comum, é a projeção. Contar
-as disciplinas em comum é o peso simples; dar menos peso à turma lotada,
-um dividido pelo número de alunos da disciplina, é a alocação de
-recursos, de Zhou e colegas.
+▸ Tudo isso tem nome na Teoria dos Grafos. Um grafo é isso: pontos, os
+vértices, ligados por linhas, as arestas. E cada aresta pode ter um
+peso, que é a força da ligação. No nosso caso, tem dois tipos de
+vértice, alunos e disciplinas, e cada aresta é uma matrícula. Ela sempre
+liga um aluno a uma disciplina, nunca dois alunos. Isso é um grafo
+bipartido. Tirar as disciplinas do meio e ligar os alunos direto é a
+projeção. Se o peso só conta as disciplinas em comum, é o peso simples.
+Se a turma lotada vale menos, é a alocação de recursos, do trabalho de
+Zhou e colegas.
 
 ---
 
-## Slide 4 · Fundamentação: os grupos e o lugar de cada aluno · ≈ 1 min 20 s
+## Slide 4 · Fundamentação: os grupos e o lugar de cada aluno · ≈ 1 min 15 s
 
 **Na tela:** o mapa dos seis alunos com os dois grupos; a Carla marcada
 como ponte, o Felipe como beirada; as médias (Carla 69, Felipe 66).
 
-Juntando todas as ligações, temos o mapa da turma. ▸ E nele aparecem
-grupos: alunos muito ligados entre si e pouco ligados ao resto. Cada
-grupo desses é uma comunidade. Aqui são duas.
+Juntando todas essas ligações, a gente tem o mapa da turma. ▸ E nele
+aparecem grupos: alunos muito ligados entre si e pouco ligados ao resto.
+Cada grupo desses é uma comunidade. Aqui são duas.
 
-▸ E vem uma surpresa: a Carla é de Engenharia Elétrica, mas ficou no
-grupo de ADS. Ninguém disse ao sistema o curso de ninguém nem quantos
-grupos existem. Ele mostra com quem cada um estuda de fato.
+▸ E vem uma surpresa: a Carla é da Elétrica, mas caiu no grupo de ADS.
+Ninguém contou para o sistema o curso de ninguém, nem quantos grupos
+existem. Ele mostra com quem cada um estuda de verdade.
 
-▸ A Carla também ocupa um lugar especial: ela é ponte. Sem ela, Diego e
-Elisa ficam desligados de todo o resto. ▸ Já o Felipe está na beirada:
-cursa uma disciplina só, justamente a mais cheia.
+▸ A Carla também é a ponte: se ela sai, o Diego e a Elisa ficam
+isolados. ▸ Já o Felipe está na beirada. Faz uma disciplina só, e
+justamente a mais cheia.
 
-▸ E reparem nas notas: a Carla tem média 69, o Felipe, 66. Notas
-parecidas, lugares muito diferentes. Agora, como o sistema encontra esses grupos e
-esses lugares? Com dois conceitos: modularidade e centralidade.
+▸ E olhem as notas: Carla, 69; Felipe, 66. Quase a mesma nota, e lugares
+completamente diferentes. E como o sistema encontra esses grupos e esses
+lugares? Com dois conceitos: modularidade e centralidade.
 
 ---
 
-## Slide 5 · Fundamentação: modularidade e Louvain · ≈ 1 min 25 s
+## Slide 5 · Fundamentação: modularidade e Louvain · ≈ 1 min 30 s
 
 **Na tela:** a definição de modularidade *Q* (Newman; Girvan, 2004),
 "acima de 0,3, grupos bem definidos"; o Louvain juntando os seis alunos
 em quatro movimentos (Blondel *et al.*, 2008); embaixo, "na turma da
 demonstração: 41 movimentos, *Q* = 0,53, ≈ 2 ms".
 
-Para encontrar comunidades, primeiro é preciso dar uma nota a uma
-divisão em grupos. Essa nota é a modularidade, Q, de Newman e Girvan:
-quanto das ligações fica dentro dos grupos, menos o que ficaria ali por
-acaso. Acima de 0,3, os grupos costumam ser bem definidos.
+Para achar comunidades, primeiro é preciso uma nota que diga se uma
+divisão em grupos é boa. Essa nota é a modularidade, o Q, de Newman e
+Girvan: quanto das ligações fica dentro dos grupos,
+comparado com o que ficaria ali por acaso. Acima de 0,3, os grupos já
+costumam ser bem definidos.
 
-▸ O Louvain, de Blondel e colegas, procura a divisão de maior Q
-juntando. Cada aluno começa sozinho e, um de cada vez, muda para o grupo
-vizinho em que o Q mais sobe. O Diego vai para o grupo da Elisa, o Bruno
-para o da Ana, depois a Carla e o Felipe. Ninguém mais quer mudar, e
-sobram dois grupos: os mesmos do mapa.
+▸ O Louvain, de Blondel e colegas, procura a divisão com o maior Q, e
+faz isso juntando. Cada aluno começa sozinho e, um de cada vez, vai para
+o grupo vizinho onde o Q mais sobe. O Diego vai para o da Elisa, o Bruno
+para o da Ana, depois a Carla e o Felipe. Quando ninguém mais quer
+mudar, ele para. E sobram dois grupos, os mesmos do mapa.
 
-▸ Na turma da demonstração, com 43 alunos, são 41 movimentos em cerca
-de dois milissegundos. O Girvan–Newman faz o inverso: em vez de juntar,
-corta a ligação por onde passam mais caminhos e repete, umas 300 vezes
-mais devagar.
+▸ Na turma da demonstração, com 43 alunos, são 41 movimentos em uns dois
+milissegundos. O Girvan–Newman faz o contrário: em vez de juntar, vai
+cortando a ligação por onde passam mais caminhos. E é umas 300 vezes
+mais lento.
 
 ---
 
@@ -216,26 +223,26 @@ mais devagar.
 autovetor (Carla 1,00 · 0,60 · 0,56); as três perguntas; os papéis
 (Freeman, 1977; Bonacich, 1987).
 
-Falta o lugar de cada aluno. Para isso usamos as métricas de
-centralidade, que respondem de jeitos diferentes à pergunta "quem é
-importante na rede?".
+Agora falta o lugar de cada aluno. Para isso servem as métricas de
+centralidade. Cada uma responde de um jeito a mesma pergunta: quem é
+importante nessa rede?
 
-▸ O grau conta com quantos colegas o aluno está ligado: a Carla se liga
-aos outros cinco. ▸ A intermediação, de Freeman, mede por quem os
-caminhos passam. Aqui, só pela Carla: todo caminho até Diego e Elisa
-passa por ela. Ela é o gargalo. ▸ O autovetor, de Bonacich, valoriza
-quem está ligado a alunos bem ligados: Ana, Bruno e Carla quase empatam,
-porque formam o bloco mais denso.
+▸ O grau é com quantos colegas o aluno está ligado. A Carla, com os
+outros cinco. ▸ A intermediação, de Freeman, olha por onde os caminhos
+passam. Todo caminho até o Diego e a Elisa passa pela Carla: ela é o
+gargalo. ▸ E o autovetor, de Bonacich, valoriza quem está ligado a gente
+bem ligada. Por isso Ana, Bruno e Carla quase empatam: são o bloco mais
+denso.
 
-▸ Combinando o quanto o aluno se liga dentro do próprio grupo e o quanto
-se espalha para fora, o sistema dá um papel a cada um: referência, muito
-ligado dentro do grupo; ponte, que liga grupos; e periférico, com poucas
-ligações. Aqui, a Carla é ponte, e o Felipe, periférico. Nas
-disciplinas, a mesma intermediação aponta os gargalos do currículo.
+▸ Juntando o quanto o aluno se liga dentro do grupo e o quanto se
+espalha para fora, o sistema dá um papel para cada um. Referência é quem
+é muito ligado dentro do grupo. Ponte liga grupos diferentes. Periférico
+tem poucas ligações. Aqui, a Carla é ponte e o Felipe, periférico. E,
+nas disciplinas, a intermediação mostra os gargalos do currículo.
 
 ---
 
-## Slide 7 · Resultados: o edugraph ao vivo · ≈ 6 min 15 s
+## Slide 7 · Resultados: o edugraph ao vivo · ≈ 6 min 20 s
 
 **Na tela:** antes de entrar, o que é o sistema (Python com NetworkX,
 NumPy e pandas · API FastAPI · interface React com Cytoscape.js · três
@@ -247,76 +254,80 @@ três alunos da turma padrão: **Alice T.** (referência e talento),
 *[Não sorteie outra turma: os números e os nomes abaixo são os da turma
 padrão, 45 alunos e 20% de mistura.]*
 
-*[Ainda no slide.]* O resultado prático do trabalho é o edugraph:
-Python com NetworkX, uma API em FastAPI e uma interface web em React. Por
-dentro, são três módulos, Dados, Comunidades e Centralidade, que não
-importam o código um do outro e conversam por arquivos num formato fixo.
-Testes automatizados garantem essa regra e que nenhuma biblioteca de
-aprendizado de máquina entra no projeto.
+*[Ainda no slide.]* Então, o resultado prático do trabalho é o
+edugraph: Python com NetworkX, uma API em FastAPI e uma interface web em
+React. Por dentro são três módulos, Dados, Comunidades e Centralidade, e
+um não usa o código do outro: eles só conversam por arquivos, num
+formato fixo. E testes automatizados garantem essa regra e que nenhuma
+biblioteca de aprendizado de máquina entra no projeto.
 
-*[Abra o sistema. No tour, "Pular tour".]* A turma é inventada, de um
-curso de Computação, gerada na hora pelo servidor, com três áreas:
-Desenvolvimento, Infraestrutura e Dados. A área e o desfecho de cada
-aluno ficam num arquivo separado, que o grafo nunca lê.
+*[Abra o sistema. No tour, "Pular tour".]* Essa turma é inventada, um
+curso de Computação gerado na hora, com três áreas: Desenvolvimento,
+Infraestrutura e Dados. A área e o desfecho de cada aluno ficam num
+arquivo separado, que o grafo nunca lê.
 
 *[▶ com Louvain; pause na etapa Matrículas.]* Primeira etapa, as
-matrículas: é o grafo bipartido do exemplo, agora com a turma inteira.
-Os alunos ficam à esquerda, as disciplinas à direita, e cada linha é uma
-matrícula. Ela só vira aresta quando a nota é pelo menos 50. Por isso aparecem 43 dos 45 alunos: dois
-não passaram de 50 em nenhuma disciplina. São 8 disciplinas e 93
-arestas.
+matrículas. É o mesmo grafo bipartido do exemplo, agora com a turma
+inteira: alunos à esquerda, disciplinas à direita, e cada linha é uma
+matrícula. Ela só vira aresta se a nota for pelo menos 50. Por isso
+aparecem 43 alunos, e não 45: dois não chegaram a 50 em nenhuma
+disciplina. São 8 disciplinas e 93 arestas.
 
-*[Etapa Projeção.]* Segunda etapa, a projeção, que o grupo implementou
-sem usar a função pronta da biblioteca. O código percorre cada disciplina
-e soma o peso para cada par de alunos que a cursaram, sem montar a
-matriz inteira. Saem 337 ligações, e as mais grossas já ficam dentro das
-áreas.
+*[Etapa Projeção.]* Segunda etapa, a projeção. Essa a gente implementou
+do zero, sem a função pronta da biblioteca. O código passa por cada
+disciplina e vai somando o peso de cada par de alunos que fez aquela
+disciplina, sem montar a matriz inteira. Saem 337 ligações, e reparem
+que as mais grossas já ficam dentro das áreas.
 
 *[Etapa Algoritmo; deixe tocar.]* Terceira etapa, o Louvain, movimento
-por movimento. A biblioteca python-louvain, que usamos nas análises, só
-devolve o resultado pronto, sem o meio do caminho. Então escrevemos o
-mesmo algoritmo de Blondel registrando cada troca de grupo. É isso que o
-painel mostra: os movimentos, os grupos e o Q subindo.
+por movimento. A python-louvain, que a gente usa
+nas análises, só entrega o resultado pronto, não mostra o caminho. Então
+a gente escreveu o mesmo algoritmo de Blondel registrando cada troca de
+grupo. É isso que está no painel: os movimentos, os grupos e o Q
+subindo.
 
-*[Etapa Resultado; role até "Conferência".]* Mas uma versão nossa
-poderia errar. Por isso ela só mostra o caminho: os números do trabalho
-vêm da biblioteca, e a tela confere as duas a cada execução. Aqui, os
-mesmos grupos e o mesmo Q, 0,53.
+*[Etapa Resultado; role até "Conferência".]* Só que uma versão nossa
+poderia ter erro. Por isso ela só mostra o caminho: os números do
+trabalho vêm da biblioteca, e a tela compara as duas toda vez que roda.
+Aqui, mesmos grupos e mesmo Q, 0,53.
 
-*[Volte ao topo do painel; em "Os grupos", passe o mouse devagar
-sobre cada um.]* Agora, o que o sistema entrega. Ao passar o
-mouse num grupo, o resto da turma se apaga e ele fica sozinho no grafo,
-com a sua cor e a sua forma. O nome vem das disciplinas que o grupo mais
-cursa, por contagem, sem modelo de linguagem: neste, 87% cursam
-Algoritmos e 73%, Estruturas de Dados. *[Pare em "Banco de Dados · Modelagem de Dados".]* E este, o de Dados,
-concentra 5 dos 12 alunos com sinais de afastamento. Para a
-coordenação, é por onde começar.
+*[Volte ao topo do painel; em "Os grupos", passe o mouse devagar sobre
+cada um.]* Agora, o que o sistema entrega. Quando eu passo o mouse num
+grupo, o resto da turma se apaga e ele fica sozinho, com a cor e a forma
+dele. O nome vem das disciplinas que o grupo mais faz, por contagem, sem
+modelo de linguagem: aqui, 87% fazem Algoritmos e 73%, Estruturas de
+Dados. *[Pare em "Banco de Dados · Modelagem de Dados".]* E este, o de
+Dados, concentra 5 dos 12 alunos com sinal de afastamento. Se eu fosse
+da coordenação, começaria por aqui.
 
-*[Em "Possíveis talentos", clique na Alice T.]* Ao clicar na Alice,
-ela cresce no grafo, as ligações dela se destacam e o
+*[Em "Possíveis talentos", clique na Alice T.]* Agora um aluno. Quando
+eu clico na Alice, ela cresce, as ligações dela ficam em destaque e o
 resto se apaga. Quanto mais grossa a linha, mais disciplinas ela divide
-com aquele colega. Quase todas ficam dentro do próprio grupo: 14 dos
-18 colegas dela. No painel ao lado, o sistema explica: ela
-é referência no grupo, tem média 82, contra 70 da turma, e se destaca em
-Estruturas de Dados. É a monitora natural.
+com aquele colega. Quase todas ficam dentro do grupo: 14 dos 18
+colegas. E aqui do lado o sistema explica: ela é referência no grupo,
+tem média 82, contra 70 da turma, e se destaca em Estruturas de Dados. É
+a monitora natural.
 
-*[Primeiro corte se o tempo apertar: ver o ROTEIRO. Clique no filtro
-"Em atenção": os quatro se acendem no grafo. Clique na Olívia N.]* Agora a Olívia. As ligações dela atravessam para outro
-grupo: mais da metade dos 23 colegas dela está fora do próprio grupo.
-Ela é ponte, a aluna que mais espalha ligações na turma. E, mesmo assim,
-aparece em atenção: nota 58 e pouco ligada ao próprio grupo.
+*[Primeiro corte se o tempo apertar: ver o ROTEIRO. Clique no filtro "Em
+atenção": os quatro se acendem no grafo. Clique na Olívia N.]* Agora
+comparem com a Olívia. As ligações dela atravessam para outro grupo:
+mais da metade dos 23 colegas dela está fora. Ela é ponte, quem mais
+espalha ligações na turma. E, mesmo assim, está em atenção: nota 58 e
+pouco ligada ao próprio grupo.
 
-*[Clique no filtro "Risco de evasão": os oito se acendem. Clique no
-Hugo G.]* E o Hugo. Ele cursa uma disciplina só, e todas as ligações
-dele são finas e ficam no próprio grupo. Tem a mesma nota da Olívia, 58,
-e um lugar completamente diferente na rede. O risco junta três sinais,
-disciplinas cursadas, notas e vínculo com o grupo, cada um medido em
-desvios-padrão, ou seja, o quanto o aluno se afasta da média da turma. Os
-pesos foram fixados antes de olhar o desfecho. *[Desmarque o filtro e clique
-no fundo do grafo para limpar a seleção.]*
+*[Clique no filtro "Risco de evasão": os oito se acendem. Clique no Hugo
+G.]* E o Hugo. Ele faz uma disciplina só, e todas as ligações dele são
+finas e ficam dentro do grupo. Mesma nota da Olívia, 58, e um lugar
+completamente diferente na rede. O risco junta três sinais: quantas
+disciplinas o aluno faz, como vai nas notas e o quanto está ligado ao
+grupo. Cada um medido em desvios-padrão, ou seja, o quanto ele se afasta
+da média da turma. E os pesos foram fixados antes de a gente olhar
+qualquer desfecho. *[Desmarque o filtro e clique no fundo do grafo para
+limpar a seleção.]*
 
-*[Marque "Revelar".]* Por fim, a conferência, com as áreas que o gerador
-criou: o Louvain acertou cem por cento dos alunos, sem saber de nada.
+*[Marque "Revelar".]* Para fechar, a conferência com as áreas que o
+gerador criou: o Louvain acertou cem por cento dos alunos, sem saber
+nada delas.
 
 *[Volte aos slides.]*
 
@@ -324,13 +335,14 @@ criou: o Louvain acertou cem por cento dos alunos, sem saber de nada.
 > de tempo):
 >
 > - *[Em "Papel de cada nó", clique em Ponte; em "Como ver", escolha
->   Intermediação.]* As seis pontes se acendem e crescem: é a
->   intermediação do slide anterior, agora numa turma de 43 alunos.
-> - *[Troque para Girvan–Newman e aperte ▶.]* O Girvan–Newman na mesma
->   turma. A ligação em vermelho é a próxima a ser cortada. Ele recalcula
->   tudo a cada corte e fica com o corte de maior Q, o pico da curva: três
->   grupos, Q 0,49, mas em meio segundo, umas 300 vezes mais lento que o
->   Louvain.
+>   Intermediação.]* Se eu filtrar só as pontes e mudar o tamanho para
+>   intermediação, as seis pontes acendem e crescem. É a intermediação do
+>   slide anterior, numa turma de 43 alunos.
+> - *[Troque para Girvan–Newman e aperte ▶.]* E se eu trocar para o
+>   Girvan–Newman: essa ligação em vermelho é a próxima que ele vai
+>   cortar. A cada corte ele recalcula tudo e, no fim, fica com o corte de
+>   maior Q, esse pico da curva. Dá três grupos, Q 0,49, mas leva meio
+>   segundo, umas 300 vezes mais que o Louvain.
 
 ---
 
@@ -341,23 +353,23 @@ grupos, pureza, NMI e tempo dos dois algoritmos); ao lado, o teste contra
 o acaso em `synthetic_v1`: *Q* real 0,467 contra 0,208 ± 0,017 nas
 redes embaralhadas, 15,4 desvios acima.
 
-Como a turma fictícia tem a resposta conhecida, dá para medir o acerto.
-▸ Rodamos os dois algoritmos na mesma turma, mudando só a mistura entre
-áreas, que é a chance de um aluno cursar uma disciplina de fora da sua
-área. Medimos a pureza, a fração de alunos que caiu num grupo da
-própria área, e a NMI, uma concordância de zero a um entre os grupos e as
-áreas. Até 20% de mistura, o Louvain reproduz exatamente as três
-áreas. E mantém três grupos em todos os níveis, com pureza entre 86 e
-100%, sempre em milissegundos.
+Nessa turma a gente sabe a resposta certa, então dá para medir o
+acerto. ▸ Rodamos os dois algoritmos na mesma turma, mudando só
+a mistura entre áreas, que é a chance de um aluno fazer uma disciplina
+de fora da área dele. E medimos duas coisas: a pureza, quantos alunos
+caíram num grupo da própria área, e a NMI, uma concordância de zero a um
+entre grupos e áreas. Até 20% de mistura, o Louvain acerta as três áreas
+em cheio. E mantém três grupos em todos os níveis, com pureza entre 86 e
+100%, em milissegundos.
 
 ▸ O Girvan–Newman se perde antes: com 50% de mistura já faz 7 grupos;
-com 100%, 28. Ele escolhe o corte pelo número de caminhos, sem olhar o
+com 100%, 28. É que ele corta só pelo número de caminhos, sem olhar o
 peso, e acaba cortando dentro das áreas.
 
-▸ E esses grupos não são acaso. Numa turma fictícia maior, de 98
-alunos, o Q real é 0,47. Embaralhando quem cursou o quê, cai para 0,21.
-São quinze desvios acima. Guardem esse teste, porque na base real ele
-vai dizer o contrário.
+▸ E esses grupos não são acaso. Numa turma inventada maior, de 98
+alunos, o Q real é 0,47. Embaralhando quem fez o quê, cai para 0,21. O
+real fica quinze desvios acima do acaso. Guardem esse teste, porque na
+base real ele vai dizer o contrário.
 
 ---
 
@@ -368,16 +380,16 @@ cursam um módulo só); pelo ambiente virtual, *Q* de 5 a 9 vezes o do
 acaso em três turmas (BBB 2013J, FFF 2013J, DDD 2014J). O achado da
 ponderação pode ficar no slide, sem fala; ver "Se perguntarem".
 
-A base real é a da Open University, do Reino Unido: pública, anônima, com
-mais de 28 mil alunos. ▸ Ligando os alunos pela matrícula, o Q é 0,77,
-que parece ótimo. Mas o acaso dá 0,78. Quase 92% dos alunos cursam um
-módulo só, que é como eles chamam a disciplina, então não há grupo para
-encontrar. E o sistema disse isso, em
-vez de inventar comunidades.
+Agora a base real, da Open University, do Reino Unido: pública, anônima,
+com mais de 28 mil alunos. ▸ Ligando os alunos pela matrícula, o Q dá
+0,77. Parece ótimo, só que o acaso dá 0,78. Quase 92% dos alunos fazem
+um módulo só, que é como eles chamam a disciplina. Então não tem grupo
+nenhum para encontrar. E o sistema disse isso, em vez de inventar
+comunidade.
 
-▸ Ligando os alunos pelos materiais que acessaram no ambiente virtual,
-os grupos aparecem. O Q é baixo, mas fica de cinco a nove vezes acima do
-acaso, em três turmas diferentes.
+▸ Agora, ligando os alunos pelos materiais que eles acessaram no
+ambiente virtual, os grupos aparecem. O Q é baixo, mas fica de cinco a
+nove vezes acima do acaso, em três turmas diferentes.
 
 ---
 
@@ -388,18 +400,18 @@ acaso, em três turmas diferentes.
 "pouco engajados" com 69%; o aviso "não é previsão".
 
 Só agora entra o desfecho, que o grafo nunca viu: quem foi aprovado,
-reprovado ou desistiu. Na turma BBB de 2013, com 1.870 alunos, ▸
-dividimos os alunos em quatro faixas pela centralidade de autovetor. Na
-faixa mais baixa, 89% reprovaram ou desistiram; na mais alta, 10%. A
-média da turma é 43%.
+quem reprovou e quem desistiu. Na turma do módulo BBB de 2013, com 1.870
+alunos, ▸ a gente dividiu os alunos em quatro faixas pela centralidade
+de autovetor. Na faixa mais baixa, 89% reprovaram ou desistiram. Na mais
+alta, 10%. A média da turma é 43%.
 
-▸ O grupo de alunos pouco engajados que o Louvain encontrou teve 69% de
-reprovação ou desistência. E, dos 197 alunos que o sistema marcou com
-risco alto, 94%.
+▸ O grupo de pouco engajados que o Louvain encontrou teve 69% de
+reprovação ou desistência. E, dos 197 alunos marcados com risco alto,
+94%.
 
-▸ Mas isso não é previsão. Quem desiste para de
-acessar o ambiente e fica com a centralidade menor. A centralidade mede o
-engajamento acumulado. O sistema aponta onde olhar; quem decide o que
+▸ Mas isso não é previsão. Quem desiste para de acessar o ambiente e,
+claro, fica com a centralidade menor. Então a centralidade mede o
+engajamento acumulado. O sistema mostra onde olhar; quem decide o que
 fazer é a instituição.
 
 ---
@@ -410,21 +422,19 @@ fazer é a instituição.
 projetar, agrupar, medir, explicar); uma linha de limitações e uma de
 próximos passos.
 
-Voltando ao objetivo: construir um sistema que encontre padrões em dados
-educacionais só com Teoria dos Grafos, sem inteligência artificial. Ele
-foi atendido.
+Voltando ao objetivo: encontrar padrões em dados educacionais só com
+Teoria dos Grafos, sem inteligência artificial. Ele foi atendido.
 
 ▸ Os quatro temas da fundamentação viraram código, conferido com o
-NetworkX. O Louvain reproduziu as áreas criadas; as centralidades
-separaram 89% de 10% de não conclusão; o gargalo do currículo não é a
-disciplina que mais reprova; e tudo vem explicado, com nome, papel e
-motivo. Quando não havia grupo, o sistema soube dizer.
+NetworkX. O Louvain acertou as áreas criadas. As centralidades separaram
+89% de 10% de não conclusão. O gargalo do currículo não é a disciplina
+que mais reprova. Tudo vem explicado, com nome, papel e motivo. E,
+quando não tinha grupo, o sistema soube dizer.
 
-▸ Os limites: não é previsão, porque a centralidade mede o engajamento
-acumulado; o laboratório anima só redes pequenas; e o Girvan–Newman não
-escala. Como próximos passos: dados de uma instituição brasileira e a
-centralidade medida só nas primeiras semanas, para testar se ela
-antecipa o desfecho.
+▸ Agora, os limites. Não é previsão, como a gente viu. O laboratório só anima redes pequenas. E o
+Girvan–Newman não dá conta de bases grandes. O próximo passo é testar
+com dados de uma instituição brasileira e medir a centralidade só nas
+primeiras semanas, para ver se ela antecipa o desfecho.
 
 ---
 
@@ -437,7 +447,7 @@ apresentação. Se algum slide citar outro autor que não está no texto,
 ele também entra aqui.
 
 Aqui estão todas as referências do trabalho, as mesmas do texto, mais o
-relatório do Inep que usamos na introdução.
+relatório do Inep da introdução.
 
 ---
 
@@ -445,8 +455,8 @@ relatório do Inep que usamos na introdução.
 
 **Na tela:** o slide de perguntas do modelo.
 
-Agradecemos a atenção de todos e ao nosso orientador. Ficamos à
-disposição para as perguntas.
+Bom, é isso. Agradecemos a atenção de todos, e em especial ao nosso
+orientador. Agora ficamos à disposição para as perguntas.
 
 ---
 
@@ -590,18 +600,18 @@ demonstração, os cliques e as esperas do sistema.
 | Slide | Fala | Com cliques e esperas |
 |---|---|---|
 | 1 · Capa | ≈ 75 palavras | ≈ 40 s |
-| 2 · Introdução | ≈ 170 palavras | ≈ 1 min 35 s |
+| 2 · Introdução | ≈ 170 palavras | ≈ 1 min 40 s |
 | 3 · Uma disciplina, uma ligação | ≈ 230 palavras | ≈ 2 min 5 s |
-| 4 · Os grupos | ≈ 135 palavras | ≈ 1 min 20 s |
-| 5 · Modularidade e Louvain | ≈ 150 palavras | ≈ 1 min 25 s |
+| 4 · Os grupos | ≈ 135 palavras | ≈ 1 min 15 s |
+| 5 · Modularidade e Louvain | ≈ 160 palavras | ≈ 1 min 30 s |
 | 6 · Centralidade | ≈ 155 palavras | ≈ 1 min 25 s |
-| 7 · Demonstração | ≈ 590 palavras | ≈ 6 min 15 s |
-| 8 · Turma fictícia | ≈ 175 palavras | ≈ 1 min 35 s |
+| 7 · Demonstração | ≈ 605 palavras | ≈ 6 min 20 s |
+| 8 · Turma fictícia | ≈ 180 palavras | ≈ 1 min 35 s |
 | 9 · Open University | ≈ 100 palavras | ≈ 55 s |
-| 10 · O desfecho | ≈ 115 palavras | ≈ 1 min 5 s |
+| 10 · O desfecho | ≈ 120 palavras | ≈ 1 min 5 s |
 | 11 · Conclusão | ≈ 125 palavras | ≈ 1 min 5 s |
-| 12 · Referências e encerramento | ≈ 35 palavras | ≈ 25 s |
-| **Total** | **≈ 2.055 palavras** | **≈ 19 min 50 s** |
+| 12 · Referências e encerramento | ≈ 40 palavras | ≈ 25 s |
+| **Total** | **≈ 2.095 palavras** | **≈ 20 min** |
 
 Na demonstração, ≈ 1 min 20 s são cliques e esperas: pular o tour, a
 animação das etapas, passar o mouse nos grupos e abrir os filtros.

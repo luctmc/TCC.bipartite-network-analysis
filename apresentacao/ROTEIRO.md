@@ -11,7 +11,7 @@ frases que puxam o resto da fala. O texto completo está no enredo.
 > da apresentação HTML (33 slides) e apaga este.
 
 **Ritmo:** os marcos abaixo foram contados a 120 palavras por minuto,
-bem devagar, e somam ≈ 19 min 50 s. No ritmo normal, cada marco chega
+bem devagar, e somam ≈ 20 min. No ritmo normal, cada marco chega
 uns segundos antes. Se o relógio estiver **atrasado** num marco, use os
 cortes do fim; o ponto de controle mais importante é o **11:45** da
 demonstração.
@@ -40,7 +40,7 @@ demonstração.
 
 ---
 
-## Primeira voz · o problema, a ideia e os grupos (≈ 7 min 5 s)
+## Primeira voz · o problema, a ideia e os grupos (≈ 7 min 10 s)
 
 ### 1 · Capa — até 0:40
 
@@ -49,7 +49,7 @@ demonstração.
   imagem da rede) "cada ponto é um aluno; as cores são grupos que o
   sistema encontrou sozinho".
 
-### 2 · Introdução — até 2:15
+### 2 · Introdução — até 2:20
 
 - **Na tela:** Inep: 6 em 10 deixaram o curso; 29% até o 2º ano; 65% no
   EaD. Depois, o problema e o objetivo.
@@ -59,14 +59,14 @@ demonstração.
   Grafos, sem IA; modelar, projetar, agrupar, medir".
 - **Ponte:** "vamos começar por um exemplo pequeno".
 
-### 3 · Uma disciplina, uma ligação — até 4:20
+### 3 · Uma disciplina, uma ligação — até 4:25
 
 - **Na tela:** os seis alunos e as três disciplinas; as ligações
   aparecendo; no fim, os nomes técnicos.
 - **Deixas (4 cliques):** universidade inventada ▸ Ana e Carla:
-  "dividir uma disciplina liga dois alunos" ▸ Bruno e Felipe também;
-  nenhuma ligação é inventada ▸ "nem toda ligação é igual: duas
-  disciplinas pesam mais; turma lotada pesa menos" ▸ **nomes:** grafo =
+  "dividiu disciplina, ficou ligado" ▸ Bruno e Felipe também ▸ "nem toda
+  ligação pesa igual: duas disciplinas pesam mais; turma lotada pesa
+  menos" ▸ **nomes:** grafo =
   vértices ligados por arestas, com peso; **bipartido** = dois tipos de
   vértice, e a aresta (a matrícula) sempre liga aluno a disciplina, nunca
   dois alunos; projeção; peso simples; alocação de recursos (Zhou).
@@ -82,7 +82,7 @@ demonstração.
 - **Ponte:** "como o sistema encontra esses grupos e esses lugares?
   Modularidade e centralidade."
 
-### 5 · Modularidade e Louvain — até 7:05
+### 5 · Modularidade e Louvain — até 7:10
 
 - **Na tela:** a definição de *Q*; o Louvain juntando os seis alunos;
   41 movimentos, *Q* = 0,53, ≈ 2 ms.
@@ -93,9 +93,9 @@ demonstração.
 
 ---
 
-## Segunda voz · a centralidade e o sistema (≈ 7 min 40 s)
+## Segunda voz · a centralidade e o sistema (≈ 7 min 45 s)
 
-### 6 · Centralidade — até 8:30
+### 6 · Centralidade — até 8:35
 
 - **Entrada:** "Falta o lugar de cada aluno."
 - **Na tela:** a tabela grau · intermediação · autovetor; os papéis.
@@ -106,7 +106,7 @@ demonstração.
   ligações); Carla ponte, Felipe periférico; nas disciplinas, os gargalos
   do currículo.
 
-### 7 · O edugraph ao vivo — até 14:45
+### 7 · O edugraph ao vivo — até 14:55
 
 **Parte 1 · como funciona (≈ 2 min 55 s)**
 
@@ -147,7 +147,7 @@ demonstração.
 
 ## Terceira voz · os resultados e o fecho (≈ 5 min 5 s)
 
-### 8 · Turma fictícia — até 16:20
+### 8 · Turma fictícia — até 16:30
 
 - **Na tela:** Tabela 4 do TCC; ao lado, *Q* 0,467 contra 0,208 ± 0,017.
 - **Deixas (3 cliques):** resposta conhecida, mede o acerto ▸ mistura
@@ -157,7 +157,7 @@ demonstração.
   100%; corta sem olhar o peso ▸ contra o acaso: 0,47 contra 0,21, quinze
   desvios; "na base real ele vai dizer o contrário".
 
-### 9 · Open University — até 17:15
+### 9 · Open University — até 17:25
 
 - **Na tela:** matrícula 0,773 contra 0,781; ambiente virtual 5 a 9× o
   acaso.
@@ -168,7 +168,7 @@ demonstração.
 - **Fora da fala:** o achado da ponderação (simples some, alocação de
   recursos mantém) fica para as perguntas.
 
-### 10 · O desfecho que o grafo nunca viu — até 18:20
+### 10 · O desfecho que o grafo nunca viu — até 18:30
 
 - **Na tela:** faixas de autovetor (89,3% · 52,6% · 18,4% · 10,5%; turma
   42,7%); pouco engajados 69%; "não é previsão".
@@ -176,7 +176,7 @@ demonstração.
   ▸ pouco engajados 69%; 197 de risco alto, 94% ▸ **não é previsão**:
   quem desiste para de acessar; aponta onde olhar.
 
-### 11 · Conclusão — até 19:25
+### 11 · Conclusão — até 19:35
 
 - **Na tela:** objetivo atendido; quatro achados; limitações e próximos
   passos.
@@ -185,7 +185,7 @@ demonstração.
   previsão, redes pequenas, Girvan–Newman não escala; próximos: dados
   brasileiros e as primeiras semanas.
 
-### 12 · Referências e encerramento — até 19:50
+### 12 · Referências e encerramento — até 20:00
 
 - **Na tela:** as 43 referências do TCC e o Inep; depois, o slide de
   perguntas.
