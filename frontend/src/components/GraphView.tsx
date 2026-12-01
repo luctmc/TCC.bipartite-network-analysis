@@ -26,7 +26,7 @@ import { useCascas, type Casca } from "./cascas";
 import { fatorDoGrafo } from "./escala";
 import { useFator } from "./useFator";
 import { useRedimensionar } from "./useRedimensionar";
-import { useRotulos } from "./useRotulos";
+import { estiloDasPosicoes, useRotulos } from "./useRotulos";
 import { CLASSES_DA_SELECAO, destacarSelecao, enquadrarGrupo, estiloDaSelecao } from "./selecao";
 
 cytoscape.use(fcose);
@@ -263,9 +263,7 @@ function estilo(graph: GraphResponse, zoomReal: () => number, fator: number): cy
       "transition-property": "opacity", "transition-duration": DURACAO_MS,
     } as unknown as cytoscape.Css.Edge },
     { selector: ".apagado", style: { opacity: 0.06 } },
-    { selector: "node.rotulo-acima", style: {
-      "text-valign": "top", "text-margin-y": px(-4 * fator),
-    } as unknown as cytoscape.Css.Node },
+    ...estiloDasPosicoes(px, fator),
     { selector: "node.realce, node.rotulo", style: {
       label: "data(label)", "min-zoomed-font-size": 0, "text-opacity": 1,
       "font-size": letraSobOMouse, "z-index": 10,

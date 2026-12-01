@@ -141,7 +141,7 @@ o grupo, e *Revelar o desfecho* cruza o grupo com `outcomes.csv`
   (números de matrícula) só em grafos de até 40 nós. Acima disso, o nome
   aparece sob o mouse, no nó selecionado e nos vizinhos dele quando são até
   15 — com mais, a lista fica no painel. Até 600 nós, **nome que passaria por
-  cima de outro (ou de um nó) vai para cima do nó ou some** (`rotulos.ts`,
+  cima de outro (ou de um nó) vai para cima ou para o lado do nó, ou some** (`rotulos.ts`,
   `useRotulos.ts`); os nós maiores escolhem primeiro e o mouse mostra o resto.
   No laboratório todos os alunos têm nome, sob a mesma regra.
 - **Grafos grandes**: a API corta a resposta em 5.000 arestas por padrão

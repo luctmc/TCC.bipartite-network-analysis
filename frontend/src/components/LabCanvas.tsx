@@ -24,7 +24,7 @@ import { useCascas, type Casca } from "./cascas";
 import { fatorDoGrafo } from "./escala";
 import { useFator } from "./useFator";
 import { useRedimensionar } from "./useRedimensionar";
-import { larguraDoTexto, useRotulos } from "./useRotulos";
+import { CLASSES_DE_POSICAO, estiloDasPosicoes, larguraDoTexto, useRotulos } from "./useRotulos";
 import { CLASSES_DA_SELECAO, destacarSelecao, enquadrarGrupo, estiloDaSelecao } from "./selecao";
 
 cytoscape.use(fcose);
@@ -264,10 +264,7 @@ function estilo(cy: () => Core | null, tema: string, run: LabRun, fator: number)
         "text-max-width": px(96 * fator),
       } as unknown as cytoscape.Css.Node,
     },
-    {
-      selector: "node.rotulo-acima",
-      style: { "text-valign": "top", "text-margin-y": px(-4 * fator) } as unknown as cytoscape.Css.Node,
-    },
+    ...estiloDasPosicoes(px, fator),
     {
       selector: "node.oculto",
       style: { opacity: 0, events: "no", "text-opacity": 0 } as unknown as cytoscape.Css.Node,
@@ -684,7 +681,7 @@ function aplicar(
         n.removeClass("comunidade");
       }
       n.toggleClass("quebra", !naProjecao && plano.quebra !== null && n.data("kind") === "discipline");
-      if (!naProjecao) n.removeClass("rotulo-acima");
+      if (!naProjecao) n.removeClass(CLASSES_DE_POSICAO.join(" "));
       const base = tamanho?.get(id) ?? (n.data("kind") === "student" ? TAMANHO_ALUNO : TAMANHO_ALUNO + 4);
       // Nas colunas, um aluno não pode ser maior que o espaço entre as linhas.
       n.data("size", naProjecao ? base * ampliar : Math.min(base, 12) * fator);

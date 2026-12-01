@@ -1,24 +1,49 @@
 /**
  * Esconde, no Cytoscape, os nomes que passariam por cima de outros.
  *
- * Só põe e tira as classes `sem-rotulo` e `rotulo-acima`; o estilo de cada
- * grafo diz o que elas fazem. A escolha é pura (`rotulos.ts`) e não depende
+ * Só põe e tira as classes `sem-rotulo` e as de posição (`rotulo-acima`,
+ * `rotulo-direita`, `rotulo-esquerda`); o estilo de cada grafo diz o que
+ * elas fazem. A escolha é pura (`rotulos.ts`) e não depende
  * dessas classes, então não oscila. Recalcula no máximo uma vez a cada
  * `INTERVALO_MS`, quando o desenho muda.
  */
 
 import { useEffect } from "react";
-import type { Core, NodeSingular } from "cytoscape";
+import type cytoscape from "cytoscape";
+import type { Core, NodeSingular, StylesheetJson } from "cytoscape";
 
 import { escolherRotulos, type Caixa, type CandidatoARotulo } from "./rotulos";
 
 const INTERVALO_MS = 120;
 /** Fração do nó que um nome não pode cobrir: a beirada tolera um pouco. */
 const MIOLO_DO_NO = 0.7;
+/** Classe de cada posição, na ordem das caixas; a primeira (embaixo) não leva classe. */
+export const CLASSES_DE_POSICAO = ["rotulo-acima", "rotulo-direita", "rotulo-esquerda"] as const;
 /** Onde `cascas.ts` deixa as caixas dos nomes de grupo. */
 export const CAIXAS_DOS_GRUPOS = "caixasDosGrupos";
 
 let regua: CanvasRenderingContext2D | null = null;
+
+/** Regras de estilo das posições alternativas. `px` converte pixels de tela. */
+export function estiloDasPosicoes(px: (n: number) => () => number, fator: number): StylesheetJson {
+  const lado = (classe: string, halign: "right" | "left", sinal: number) => ({
+    selector: `node.${classe}`,
+    style: {
+      "text-halign": halign,
+      "text-valign": "center",
+      "text-margin-x": px(sinal * 4 * fator),
+      "text-margin-y": 0,
+    } as unknown as cytoscape.Css.Node,
+  });
+  return [
+    {
+      selector: "node.rotulo-acima",
+      style: { "text-valign": "top", "text-margin-y": px(-4 * fator) } as unknown as cytoscape.Css.Node,
+    },
+    lado("rotulo-direita", "right", 1),
+    lado("rotulo-esquerda", "left", -1),
+  ];
+}
 
 /** Largura de um texto em negrito na fonte do grafo, em px. */
 export function larguraDoTexto(texto: string, tamanho: number): number {
@@ -50,6 +75,8 @@ function candidato(no: NodeSingular, zoom: number, classePreferida: string): Can
       : [
           { x: centro.x - w / 2, y: centro.y + meiaAltura + vao, w, h },
           { x: centro.x - w / 2, y: centro.y - meiaAltura - vao - h, w, h },
+          { x: centro.x + meiaLargura + vao, y: centro.y - h / 2, w, h },
+          { x: centro.x - meiaLargura - vao - w, y: centro.y - h / 2, w, h },
         ];
   return {
     id: no.id(),
@@ -86,7 +113,9 @@ export function useRotulos(cy: Core | null, classePreferida: string, ativo = tru
           const no = cy.getElementById(id);
           // Só mexe no que mudou: classe repetida pediria outro desenho.
           if (no.hasClass("sem-rotulo") !== indice < 0) no.toggleClass("sem-rotulo", indice < 0);
-          if (no.hasClass("rotulo-acima") !== (indice === 1)) no.toggleClass("rotulo-acima", indice === 1);
+          CLASSES_DE_POSICAO.forEach((classe, i) => {
+            if (no.hasClass(classe) !== (indice === i + 1)) no.toggleClass(classe, indice === i + 1);
+          });
         }
       });
     };
