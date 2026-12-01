@@ -590,7 +590,9 @@ code { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
   .app.dir-fechada .palco { --col-dir: 0px; }
   .app.esq-fechada .painel,
   .app.dir-fechada .nota-lateral { visibility: hidden; overflow: hidden; padding-left: 0; padding-right: 0; border-width: 0; }
-  .app.apresentando .alca { display: none; }
+  /* Na apresentação as abas continuam à mão, mas discretas. */
+  .app.apresentando .alca { opacity: 0.5; }
+  .app.apresentando .alca:hover, .app.apresentando .alca:focus-visible { opacity: 1; }
 }
 @media (max-width: 760px) { .alca { display: none; } }
 

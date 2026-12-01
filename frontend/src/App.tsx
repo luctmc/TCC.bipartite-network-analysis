@@ -234,17 +234,20 @@ export default function App() {
     setTema(novo);
   };
 
-  // F alterna o modo apresentação, de qualquer lugar fora de campos de texto.
+  // F alterna o modo apresentação; [ e ] abrem e fecham as colunas. Valem de
+  // qualquer lugar fora de campos de texto.
   useEffect(() => {
     const aoTeclar = (e: globalThis.KeyboardEvent) => {
       const alvo = e.target as HTMLElement | null;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== "f") return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (alvo && /^(INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName)) return;
-      alternarApresentacao();
+      if (e.key.toLowerCase() === "f") alternarApresentacao();
+      else if (e.key === "[") alternarColuna("esquerda");
+      else if (e.key === "]") alternarColuna("direita");
     };
     window.addEventListener("keydown", aoTeclar);
     return () => window.removeEventListener("keydown", aoTeclar);
-  }, [alternarApresentacao]);
+  }, [alternarApresentacao, alternarColuna]);
 
   /** Atalhos de zoom: valem só com o foco dentro do palco (grafo, controles ou painel do nó). */
   const atalhosDoPalco = (event: KeyboardEvent<HTMLElement>) => {
