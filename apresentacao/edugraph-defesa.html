@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a2d">
+<title>EduGraph — Central de Defesa</title>
+<style>
+:root{
+  --ink:#17243a;--muted:#69778d;--muted-2:#8c98aa;--paper:#f4f6fa;--surface:#fff;
+  --line:#e5eaf1;--navy:#101a2d;--navy-2:#172640;--blue:#4b7cf3;--cyan:#42c7d7;
+  --green:#23a68b;--amber:#d99532;--shadow:0 12px 34px rgba(21,38,66,.07);
+  --radius:18px;--content:940px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app-shell{min-height:100vh}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:264px;background:
+  radial-gradient(ellipse at 12% 0%,rgba(66,199,215,.12),transparent 36%),
+  linear-gradient(165deg,#14213a 0%,#101a2d 52%,#0c1526 100%);
+  color:#eaf0fa;padding:26px 17px 18px;display:flex;flex-direction:column;z-index:30;
+  border-right:1px solid rgba(255,255,255,.07)
+}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 9px 27px}
+.brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#5b8bff,#35c5d1);display:grid;place-items:center;box-shadow:0 8px 22px rgba(63,139,235,.28)}
+.brand-mark svg{width:25px;height:25px}
+.brand-name{font-size:13px;font-weight:850;letter-spacing:.16em;line-height:1.2}
+.brand-sub{display:block;margin-top:5px;color:#91a2bc;font-size:9px;font-weight:750;letter-spacing:.2em}
+.side-label{padding:0 11px;margin:4px 0 10px;color:#71839e;font-size:9px;font-weight:800;letter-spacing:.18em}
+.doc-switch{width:100%;border:1px solid transparent;background:transparent;color:#aab8cd;padding:11px 12px;border-radius:12px;display:flex;align-items:center;gap:11px;text-align:left;margin:2px 0;transition:.2s}
+.doc-switch:hover{background:rgba(255,255,255,.06);color:#fff}
+.doc-switch.active{background:linear-gradient(100deg,rgba(76,125,245,.2),rgba(66,199,215,.08));border-color:rgba(109,153,255,.25);color:#fff;box-shadow:inset 3px 0 #5f8cff}
+.doc-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.07);color:#91b4ff;flex:0 0 auto}
+.doc-switch strong{display:block;font-size:12px;font-weight:750}
+.doc-switch small{display:block;margin-top:2px;color:#8495ae;font-size:10px}
+.side-divider{height:1px;background:rgba(255,255,255,.09);margin:19px 7px 17px}
+.toc-head{display:flex;justify-content:space-between;align-items:center;padding:0 11px;margin-bottom:9px;color:#71839e;font-size:9px;font-weight:800;letter-spacing:.18em}
+.toc-count{color:#8da5c5;letter-spacing:0}
+#toc{overflow:auto;padding:0 3px 14px;scrollbar-width:thin;scrollbar-color:#334562 transparent}
+.toc-link{display:flex;align-items:flex-start;gap:9px;text-decoration:none;color:#91a0b6;padding:7px 10px;border-radius:9px;font-size:11px;line-height:1.35;transition:.18s;margin:1px 0}
+.toc-link:hover{background:rgba(255,255,255,.055);color:#fff}
+.toc-link.active{background:rgba(83,130,245,.16);color:#eaf1ff}
+.toc-link.level-3{padding-left:23px;font-size:10px;color:#8494ac}
+.toc-link .toc-dot{width:5px;height:5px;border-radius:50%;background:#50637e;flex:0 0 auto;margin-top:5px}
+.toc-link.active .toc-dot{background:#66d1d8;box-shadow:0 0 0 3px rgba(66,199,215,.12)}
+.side-bottom{margin-top:auto;padding:15px 10px 0;border-top:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:9px;color:#8c9db5;font-size:10px}
+.side-bottom .live-dot{width:7px;height:7px;border-radius:50%;background:#35c7a2;box-shadow:0 0 0 4px rgba(53,199,162,.12)}
+.main{margin-left:264px;min-height:100vh}
+.topbar{height:68px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;position:sticky;top:0;z-index:20}
+.crumb{font-size:11px;color:#8793a5;font-weight:650;letter-spacing:.02em}
+.crumb b{color:#263852;font-weight:800}
+.top-actions{display:flex;align-items:center;gap:8px}
+.search-wrap{height:36px;width:220px;display:flex;align-items:center;gap:8px;padding:0 11px;background:#f5f7fb;border:1px solid #e8edf4;border-radius:10px;color:#8b98aa}
+.search-wrap input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:11px}
+.search-wrap input::placeholder{color:#9aa5b4}
+.tool-btn{height:35px;min-width:36px;padding:0 10px;border:1px solid #e7ecf3;background:#fff;color:#637189;border-radius:10px;font-size:11px;font-weight:750;transition:.18s}
+.tool-btn:hover{border-color:#c9d6e8;color:#315da9;background:#f8faff}
+.tool-btn.primary{background:#172640;border-color:#172640;color:#fff}
+.tool-btn.primary:hover{background:#263e63}
+.progress-track{height:2px;background:transparent;position:sticky;top:68px;z-index:21}
+.progress-fill{height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .1s}
+.page-wrap{max-width:1320px;margin:0 auto;padding:33px 42px 80px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:3px 0 23px}
+.eyebrow{display:flex;align-items:center;gap:8px;color:#5c77a5;font-size:9px;font-weight:850;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+.eyebrow-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 0 4px rgba(35,166,139,.1)}
+.hero h1{font-size:clamp(25px,3vw,36px);line-height:1.13;letter-spacing:-.045em;margin:0;color:#16253d;font-weight:790}
+.hero p{max-width:660px;color:#748197;font-size:13px;margin:10px 0 0;line-height:1.65}
+.date-card{flex:0 0 auto;border:1px solid #e2e9f2;background:rgba(255,255,255,.78);border-radius:14px;padding:11px 15px;min-width:145px;box-shadow:0 4px 15px rgba(23,43,73,.03)}
+.date-card small{display:block;color:#8c98a9;font-size:8px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.date-card strong{display:block;color:#263d61;font-size:13px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 25px}
+.stat{background:rgba(255,255,255,.84);border:1px solid #e8edf4;border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;min-width:0}
+.stat-icon{width:31px;height:31px;border-radius:10px;background:#edf3ff;color:#4778dc;display:grid;place-items:center;flex:0 0 auto}
+.stat:nth-child(2) .stat-icon{background:#e8f8f8;color:#2595a6}
+.stat:nth-child(3) .stat-icon{background:#fff4e6;color:#c1842b}
+.stat:nth-child(4) .stat-icon{background:#eaf7f1;color:#299675}
+.stat strong{display:block;font-size:17px;line-height:1.1;letter-spacing:-.03em;color:#20314c}
+.stat span{display:block;font-size:9px;color:#8995a7;margin-top:4px;white-space:nowrap}
+.doc-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 17px;background:#fff;border:1px solid #e6ebf2;border-radius:15px 15px 0 0;border-bottom:0}
+.doc-ident{display:flex;align-items:center;gap:10px}
+.doc-ident .doc-badge{width:30px;height:30px;border-radius:9px;background:#edf3ff;color:#4c78d7;display:grid;place-items:center}
+.doc-ident strong{display:block;font-size:12px;color:#263954}
+.doc-ident small{display:block;font-size:9px;color:#8b97a8;margin-top:1px}
+.doc-controls{display:flex;align-items:center;gap:7px}
+.doc-controls span{font-size:10px;color:#98a2b1;margin-right:5px}
+.doc-controls button{border:1px solid #e7ecf3;background:#fff;border-radius:8px;color:#68778d;font-size:10px;font-weight:700;padding:6px 9px}
+.doc-controls button:hover{background:#f5f8fd;color:#315da9}
+.doc-surface{background:#fff;border:1px solid #e6ebf2;border-radius:0 0 17px 17px;box-shadow:var(--shadow);padding:clamp(23px,4vw,48px);min-height:700px}
+.markdown-content{max-width:var(--content);margin:0 auto;color:#34445b;font-size:14px;line-height:1.8}
+.markdown-content h1{font-size:30px;line-height:1.2;letter-spacing:-.04em;color:#162640;margin:0 0 24px;font-weight:820}
+.markdown-content h2{font-size:19px;line-height:1.3;letter-spacing:-.025em;color:#1c3150;margin:42px 0 17px;padding:16px 18px;border:1px solid #e7edf5;border-left:3px solid #5683e8;border-radius:0 12px 12px 0;background:linear-gradient(90deg,#f6f9ff,#fff 80%);scroll-margin-top:95px}
+.markdown-content h2:first-of-type{margin-top:29px}
+.markdown-content h3{font-size:15px;line-height:1.4;color:#29466e;margin:27px 0 12px;padding:13px 15px;border-radius:11px;background:#f6f8fc;border:1px solid #e9eef5;scroll-margin-top:95px}
+.markdown-content h4{font-size:13px;color:#385b8e;margin:22px 0 9px}
+.markdown-content p{margin:0 0 15px}
+.markdown-content strong{color:#203653;font-weight:780}
+.markdown-content em{color:#4e6380}
+.markdown-content a{color:#3c6ec7;text-decoration:none;border-bottom:1px solid rgba(60,110,199,.25)}
+.markdown-content a:hover{color:#204d9e;border-bottom-color:#204d9e}
+.markdown-content ul,.markdown-content ol{padding-left:23px;margin:8px 0 18px}
+.markdown-content li{padding-left:3px;margin:5px 0}
+.markdown-content li::marker{color:#7e9bdd}
+.markdown-content blockquote{margin:19px 0;padding:14px 18px;border-left:3px solid #45b6c5;background:#f1fafb;border-radius:0 11px 11px 0;color:#526d7d}
+.markdown-content blockquote p:last-child{margin-bottom:0}
+.markdown-content hr{border:0;height:1px;background:linear-gradient(90deg,#dfe7f1,transparent);margin:31px 0}
+.markdown-content code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;color:#315b9b;background:#f1f5fb;border:1px solid #e6edf6;border-radius:5px;padding:2px 5px}
+.markdown-content pre{background:#14223a;color:#eaf1fb;padding:17px;border-radius:12px;overflow:auto}
+.markdown-content pre code{background:none;border:0;color:inherit;padding:0}
+.markdown-content table{width:100%;border-collapse:separate;border-spacing:0;margin:17px 0 24px;font-size:12px;line-height:1.55;border:1px solid #e5ebf3;border-radius:12px;overflow:hidden}
+.markdown-content thead th{background:#f0f4fa;color:#405777;font-size:10px;font-weight:850;text-transform:none;letter-spacing:.02em;text-align:left}
+.markdown-content th,.markdown-content td{padding:10px 12px;border-bottom:1px solid #e9eef4;vertical-align:top}
+.markdown-content tbody tr:last-child td{border-bottom:0}
+.markdown-content tbody tr:nth-child(even){background:#fbfcfe}
+.markdown-content tbody tr:hover{background:#f5f8fd}
+.markdown-content input[type=checkbox]{accent-color:#4e7de0;width:14px;height:14px;vertical-align:middle;margin-right:7px}
+.markdown-content .task-list-item{list-style:none;margin-left:-20px}
+.markdown-content .task-list-item-checkbox{cursor:pointer}
+.markdown-content mark.search-hit{background:#fff0b8;color:#664b0c;border-radius:3px;padding:0 2px;box-shadow:0 0 0 2px #fff0b8}
+.markdown-content details.faq{border:1px solid #e5ebf3;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+.markdown-content details.faq summary{padding:13px 16px;cursor:pointer;list-style:none;font-size:12px;font-weight:780;color:#29476f;display:flex;align-items:center;gap:10px}
+.markdown-content details.faq summary::-webkit-details-marker{display:none}
+.markdown-content details.faq summary:before{content:"+";display:grid;place-items:center;width:21px;height:21px;flex:0 0 auto;border-radius:7px;background:#edf3ff;color:#4c78d7;font-size:15px}
+.markdown-content details.faq[open] summary:before{content:"−"}
+.markdown-content .faq-answer{padding:0 17px 14px 47px;color:#5b6a80;font-size:12px}
+.markdown-content .faq-answer p:last-child{margin-bottom:0}
+.doc-hidden{display:none!important}
+.footer-note{max-width:var(--content);margin:20px auto 0;color:#9aa5b4;font-size:10px;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#172640;color:#fff;padding:10px 15px;border-radius:10px;font-size:11px;box-shadow:0 8px 24px rgba(12,24,42,.2);transition:.22s;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.focus-mode .sidebar{transform:translateX(-100%)}
+.focus-mode .main{margin-left:0}
+.focus-mode .page-wrap{max-width:1160px}
+.large-text .markdown-content{font-size:16px}
+.large-text .markdown-content table{font-size:13px}
+@media(max-width:1050px){
+  .sidebar{width:225px}.main{margin-left:225px}.topbar{padding:0 24px}.page-wrap{padding:27px 24px 60px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .sidebar{position:relative;width:auto;height:auto;padding:13px 14px;inset:auto;display:block}
+  .brand{padding:0 5px 12px}.brand-mark{width:32px;height:32px}.brand-name{font-size:12px}
+  .side-label,.side-divider,.toc-head,#toc,.side-bottom{display:none}
+  .sidebar .doc-switch{display:inline-flex;width:auto;padding:7px 10px;margin:0 4px 0 0}
+  .doc-switch .doc-icon{width:24px;height:24px}
+  .doc-switch small{display:none}
+  .main{margin-left:0}
+  .topbar{height:auto;min-height:58px;padding:10px 14px;gap:8px;flex-wrap:wrap}
+  .crumb{display:none}.top-actions{width:100%;justify-content:space-between}.search-wrap{flex:1;width:auto}
+  .progress-track{top:0}
+  .page-wrap{padding:22px 13px 45px}
+  .hero{align-items:flex-start;flex-direction:column;gap:14px}.date-card{padding:8px 12px}
+  .stats{gap:7px}.stat{padding:10px;gap:8px}.stat-icon{width:27px;height:27px}.stat strong{font-size:15px}
+  .doc-bar{padding:11px 12px}.doc-controls span{display:none}.doc-controls button{padding:6px}
+  .doc-surface{padding:20px 15px}
+  .markdown-content{font-size:13px}.markdown-content h1{font-size:25px}.markdown-content h2{font-size:17px;padding:13px;margin-top:32px}
+  .markdown-content h3{font-size:14px;padding:11px}
+  .markdown-content table{display:block;overflow-x:auto;white-space:normal}
+}
+@media print{
+  body{background:#fff}
+  .sidebar,.topbar,.progress-track,.hero,.stats,.doc-bar,.footer-note{display:none!important}
+  .main{margin:0}.page-wrap{padding:0;max-width:none}
+  .doc-surface{border:0;box-shadow:none;padding:0}
+  .markdown-content{max-width:none;font-size:11pt;color:#111}
+  .markdown-content h2,.markdown-content h3{break-after:avoid}
+  .markdown-content table{break-inside:avoid}
+  .doc-hidden{display:none!important}
+  .markdown-content details.faq{break-inside:avoid}
+  .markdown-content details.faq > *{display:block!important}
+}
+
+.markdown-content .faq-card{border:1px solid var(--line);border-radius:13px;margin:15px 0 19px;overflow:hidden;background:var(--surface);break-inside:avoid}
+.markdown-content .faq-question{margin:0;padding:13px 18px;background:#f0f5fc;border-bottom:1px solid #e4ebf5;font-size:14px;line-height:1.5;color:#203653;letter-spacing:-.01em}
+.markdown-content .faq-card .faq-answer{padding:16px 18px 18px;font-size:inherit;line-height:1.8;color:#34445b}
+.markdown-content .faq-card .faq-answer p:last-child{margin-bottom:0}
+.markdown-content .faq-card .faq-answer ul:last-child{margin-bottom:0}
+
+</style>
+
+<style>
+/* Estação de ensaio — independente da navegação dos documentos */
+#rehearsal{position:fixed;right:24px;bottom:22px;width:365px;max-width:calc(100vw - 28px);z-index:40;color:#eaf0fa;background:#101a2d;border:1px solid #344764;border-radius:20px;box-shadow:0 16px 50px #101a2d40;overflow:hidden;font-variant-numeric:tabular-nums;isolation:isolate}
+#rehearsal button{font:inherit;cursor:pointer;color:inherit;border:1px solid #35455e;background:#1d2b42;border-radius:9px;transition:background .18s,transform .18s;line-height:1.2}
+#rehearsal button:hover:not(:disabled){background:#304664;transform:translateY(-1px)}
+#rehearsal button:focus-visible{outline:2px solid #71d5e4;outline-offset:3px}
+#rehearsal button:disabled{opacity:.38;cursor:default}
+#rehearsal .r-head{display:flex;align-items:center;gap:10px;padding:14px 16px 11px;background:linear-gradient(115deg,#22344f,#142238)}
+.r-head .r-symbol{width:32px;height:32px;border-radius:10px;background:#334965;display:grid;place-items:center;color:#a4dff0;flex:none}
+.r-head .r-name{flex:1;min-width:0}.r-name strong{display:block;font-size:12px;letter-spacing:.02em}.r-name small{display:block;color:#98aac2;font-size:10px;margin-top:2px}
+#rehearsal .r-icon-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;background:transparent;border-color:transparent;color:#b1c0d6}
+#rehearsal .r-body{padding:14px 16px 16px}.r-clock-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.r-clock{font-size:43px;line-height:1.03;font-weight:720;letter-spacing:-.07em;color:#f3f7ff}.r-clock .r-seconds{color:#9cb2d3}.r-kicker{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#95a8c3;font-weight:750;margin-bottom:6px}
+.r-remaining{text-align:right}.r-remaining strong{display:block;font-size:18px;color:#a8c6ff;line-height:1.25}.r-remaining small{color:#9aabc3;font-size:10px}
+.r-track{height:6px;background:#29374e;border-radius:8px;position:relative;margin-top:15px;overflow:visible}.r-fill{height:100%;width:0;background:linear-gradient(90deg,#5f8cff,#45cbd6);border-radius:8px;transition:width .25s}
+.r-tick{position:absolute;top:-3px;width:2px;height:12px;background:#e9bd78;border-radius:2px;left:58.75%;opacity:.9}.r-track-label{display:flex;justify-content:space-between;font-size:10px;color:#8fa3bf;margin-top:6px}
+.r-alert{min-height:29px;padding:7px 0 3px;color:#a6bddb;font-size:11px;line-height:1.4}.r-alert[data-tone=warn]{color:#f4c787}.r-alert[data-tone=late]{color:#ff9b9b}
+.r-controls{display:flex;gap:7px;margin-top:10px}.r-controls button{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 9px;font-size:11px!important;font-weight:700!important;white-space:nowrap}.r-controls .r-start{background:#edf4ff!important;color:#182b48!important;border-color:#edf4ff!important;flex:1}.r-controls .r-start:hover{background:#d4e5ff!important}.r-controls svg{width:14px;height:14px;flex:none}
+.r-slide{margin-top:15px;border-top:1px solid #2b3b54;padding-top:13px}.r-slide-line{display:flex;align-items:center;justify-content:space-between;gap:10px}.r-slide-line strong{font-size:12px;line-height:1.3;display:block}.r-slide-line small{font-size:10px;color:#9aabc3;display:block;margin-top:3px}.r-slide-target{text-align:right;flex:none}.r-slide-target strong{font-size:15px;color:#a8c6ff}
+.r-segments{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}.r-segment{height:5px;border-radius:4px;background:#2d3c53}.r-segment.done{background:#42c3b5}.r-segment.current{background:#7fa5ff;box-shadow:0 0 8px #7299ff60}
+.r-slide-actions{display:flex;gap:7px}.r-slide-actions button{padding:9px 8px;font-size:10px!important;font-weight:700!important}.r-slide-actions .r-next{flex:1;background:#28426b;border-color:#3c5f91}
+.r-bottom{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:13px}.r-bottom button{background:transparent!important;border:0!important;padding:2px 0;font-size:10px!important;color:#aabed9!important;text-decoration:underline;text-underline-offset:3px}.r-bottom span{font-size:9px;color:#8498b6}
+.r-log{border-top:1px solid #2b3b54;margin-top:12px;padding-top:9px;max-height:210px;overflow:auto;scrollbar-width:thin}.r-log-row{display:grid;grid-template-columns:1fr 48px 58px;gap:5px;padding:6px 2px;font-size:10px;border-bottom:1px solid #26364d;color:#bdcbe0}.r-log-row span:nth-child(n+2){text-align:right}.r-log-row .late{color:#ffb0a3}.r-log-row .early{color:#75ddca}.r-log-empty{font-size:11px;color:#a4b6cf;margin:5px 0}.r-log[hidden],#rehearsal [hidden]{display:none!important}
+#rehearsal.r-compact{width:275px;border-radius:15px}.r-compact .r-body{display:none}.r-mini{display:none;align-items:center;gap:8px;margin-left:auto}.r-compact .r-mini{display:flex}.r-compact .r-name small{display:none}.r-compact .r-name strong{font-size:10px}.r-compact .r-head{padding:10px 11px;gap:7px}.r-compact .r-symbol{width:27px;height:27px}.r-mini-time{font-size:21px;font-weight:750;letter-spacing:-.045em;white-space:nowrap}
+#rehearsal[data-tone=late] .r-clock,#rehearsal[data-tone=late] .r-mini-time{color:#ffaaa6}#rehearsal[data-tone=late] .r-fill{background:#ed7878}
+#rehearsal[data-tone=warn] .r-fill{background:linear-gradient(90deg,#5f8cff,#e9bd78)}
+.page-wrap{padding-bottom:120px}
+@media(max-width:760px){#rehearsal{right:10px;bottom:10px;width:335px;max-height:calc(100dvh - 20px);overflow-y:auto}.r-clock{font-size:38px}.r-compact{max-width:calc(100vw - 20px)}}
+@media(prefers-reduced-motion:reduce){#rehearsal *{transition:none!important}}
+@media print{#rehearsal{display:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app-shell" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="3.1" fill="white"/>
+          <ellipse cx="16" cy="16" rx="12" ry="5.5" stroke="white" stroke-width="1.5" transform="rotate(-35 16 16)"/>
+          <ellipse cx="16" cy="16" rx="12" ry="5.5" stroke="white" stroke-width="1.5" transform="rotate(48 16 16)" opacity=".8"/>
+          <circle cx="25.5" cy="8" r="2" fill="#BDF7F0"/>
+        </svg>
+      </div>
+      <div><div class="brand-name">EDUGRAPH</div><span class="brand-sub">DEFESA · TCC</span></div>
+    </div>
+    <div class="side-label">DOCUMENTOS</div>
+    <button class="doc-switch active" data-doc="roteiro">
+      <span class="doc-icon">☷</span><span><strong>Roteiro</strong><small>Tempos, deixas e checklist</small></span>
+    </button>
+    <button class="doc-switch" data-doc="enredo">
+      <span class="doc-icon">✎</span><span><strong>Enredo</strong><small>Texto completo da apresentação</small></span>
+    </button>
+    <div class="side-divider"></div>
+    <div class="toc-head"><span>ÍNDICE DO DOCUMENTO</span><span class="toc-count" id="tocCount">—</span></div>
+    <nav id="toc" aria-label="Índice do documento"></nav>
+    <div class="side-bottom"><span class="live-dot"></span><span>Material de ensaio · 07 dez 2026</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">EDUGRAPH <span style="color:#c3cbd7">/</span> <b id="crumbDoc">ROTEIRO DA DEFESA</b></div>
+      <div class="top-actions">
+        <label class="search-wrap" aria-label="Pesquisar no documento">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="searchInput" type="search" placeholder="Buscar neste documento… ( / )">
+          <span id="searchCount" style="font-size:9px;white-space:nowrap"></span>
+        </label>
+        <button class="tool-btn" id="fontBtn" title="Aumentar ou reduzir o texto">A+</button>
+        <button class="tool-btn" id="focusBtn" title="Alternar modo foco">Foco</button>
+        <button class="tool-btn primary" id="printBtn" title="Imprimir ou salvar em PDF">Imprimir ↗</button>
+      </div>
+    </header>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="page-wrap">
+      <section class="hero">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> CENTRAL DE PREPARAÇÃO · EDUGRAPH</div>
+          <h1>Sua defesa, organizada<br>do primeiro ao último slide.</h1>
+          <p>Um espaço de consulta para ensaiar a apresentação, acompanhar os tempos, revisar as falas e preparar as respostas da banca.</p>
+        </div>
+        <div class="date-card"><small>DATA DA DEFESA</small><strong>Segunda · 07/12/2026</strong></div>
+      </section>
+
+      <section class="stats" aria-label="Resumo da defesa">
+        <div class="stat"><div class="stat-icon">▤</div><div><strong>12 slides</strong><span>Estrutura da apresentação</span></div></div>
+        <div class="stat"><div class="stat-icon">◷</div><div><strong>20 min</strong><span>Tempo de apresentação</span></div></div>
+        <div class="stat"><div class="stat-icon">?</div><div><strong>10 min</strong><span>Perguntas da banca</span></div></div>
+        <div class="stat"><div class="stat-icon">◉</div><div><strong>3 vozes</strong><span>Divisão sugerida da fala</span></div></div>
+      </section>
+
+      <div class="doc-bar">
+        <div class="doc-ident">
+          <span class="doc-badge" id="docBadge">☷</span>
+          <div><strong id="docTitle">Roteiro da defesa</strong><small id="docSubtitle">Versão de bolso · tempos, deixas e ações</small></div>
+        </div>
+        <div class="doc-controls">
+          <span id="sectionLabel">Navegue pelas seções</span>
+          <button id="prevBtn" type="button">← Anterior</button>
+          <button id="nextBtn" type="button">Próxima →</button>
+        </div>
+      </div>
+
+      <section class="doc-surface">
+        <article class="markdown-content" id="doc-roteiro"><h1>Roteiro da defesa — edugraph</h1>
+<p>Versão de bolso do <a href="#doc-enredo"><code>ENREDO.md</code></a> para a defesa de <strong>segunda,
+07/12/2026</strong>: 20 min de apresentação + 10 min de perguntas, no modelo da
+faculdade (12 slides). Para cada slide: <strong>até quando</strong> ele deve ter
+terminado, quem fala, o que precisa estar na tela e as <strong>deixas</strong>, as
+frases que puxam o resto da fala. O texto completo está no enredo.</p>
+<blockquote>
+<p><strong>Atenção:</strong> desde 30/11/2026 este arquivo é escrito à mão a partir do
+<code>ENREDO.md</code>. Não rode <code>gerar_roteiro.py</code>: ele regenera o roteiro antigo
+da apresentação HTML (33 slides) e apaga este.</p>
+</blockquote>
+<p><strong>Ritmo:</strong> os marcos abaixo foram contados a 120 palavras por minuto,
+bem devagar, e somam ≈ 20 min. No ritmo normal, cada marco chega
+uns segundos antes. Se o relógio estiver <strong>atrasado</strong> num marco, use os
+cortes do fim; o ponto de controle mais importante é o <strong>11:45</strong> da
+demonstração.</p>
+<hr />
+<h2>Antes de a banca entrar</h2>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Sistema no ar: <code>python apresentacao/servir.py</code> (ou
+      <code>python -m edugraph api serve --root data/processed --root data/fixtures</code>).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Abra <code>http://127.0.0.1:8000/?tour</code> e aperte ▶ uma vez: a primeira
+      rodada carrega as bibliotecas; depois é instantânea. Volte à turma
+      padrão: 45 alunos, 20% de mistura (<strong>não</strong> sorteie outra: os números
+      e os nomes da fala são dela).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Ensaie os cliques do painel de resultado: os grupos, a Alice T. em
+      "Possíveis talentos", os filtros "Em atenção" (Olívia N.) e "Risco
+      de evasão" (Hugo G.), e o clique no fundo do grafo para limpar.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Slides no projetor, na capa. O navegador com o sistema aberto numa
+      segunda janela, pronto para alternar (Alt+Tab).</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Compile o front com <code>python scripts/iniciar.py</code> (Node 20 ou mais)
+      depois de atualizar o repositório: a frase corrigida do painel de
+      sinais (C-OBS-17) só aparece no front compilado de novo.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Cronômetro à vista de quem fala.</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Reserva: se o sistema não responder, a apresentação HTML tem
+      capturas reais (tecla D, Enter); diga que são capturas.</li>
+</ul>
+<hr />
+<h2>Primeira voz · o problema, a ideia e os grupos (≈ 7 min 10 s)</h2>
+<h3>1 · Capa — até 0:40</h3>
+<ul>
+<li><strong>Na tela:</strong> título, os três nomes com RA, o orientador.</li>
+<li><strong>Deixas:</strong> "Somos o Grupo 16…" → título → orientador → (se houver a
+  imagem da rede) "cada ponto é um aluno; as cores são grupos que o
+  sistema encontrou sozinho".</li>
+</ul>
+<h3>2 · Introdução — até 2:20</h3>
+<ul>
+<li><strong>Na tela:</strong> Inep: 6 em 10 deixaram o curso; 29% até o 2º ano; 65% no
+  EaD. Depois, o problema e o objetivo.</li>
+<li><strong>Deixas (4 cliques):</strong> Inep: "seis em cada dez, em dez anos" ▸ "a saída acontece cedo" ▸
+  "no ensino a distância, 65%" ▸ "os dados já existem, mas são lidos como
+  lista; e os modelos são caixa-preta" ▸ "o objetivo: só Teoria dos
+  Grafos, sem IA; modelar, projetar, agrupar, medir".</li>
+<li><strong>Ponte:</strong> "vamos começar por um exemplo pequeno".</li>
+</ul>
+<h3>3 · Uma disciplina, uma ligação — até 4:25</h3>
+<ul>
+<li><strong>Na tela:</strong> os seis alunos e as três disciplinas; as ligações
+  aparecendo; no fim, os nomes técnicos.</li>
+<li><strong>Deixas (4 cliques):</strong> universidade inventada ▸ Ana e Carla:
+  "dividiu disciplina, ficou ligado" ▸ Bruno e Felipe também ▸ "nem toda
+  ligação pesa igual: duas disciplinas pesam mais; turma lotada pesa
+  menos" ▸ <strong>nomes:</strong> grafo =
+  vértices ligados por arestas, com peso; <strong>bipartido</strong> = dois tipos de
+  vértice, e a aresta (a matrícula) sempre liga aluno a disciplina, nunca
+  dois alunos; projeção; peso simples; alocação de recursos (Zhou).</li>
+</ul>
+<h3>4 · Os grupos e o lugar de cada aluno — até 5:40</h3>
+<ul>
+<li><strong>Na tela:</strong> o mapa com dois grupos; Carla ponte, Felipe na beirada;
+  médias 69 e 66.</li>
+<li><strong>Deixas (5 cliques):</strong> o mapa da turma ▸ "cada grupo é uma
+  comunidade" ▸ "a Carla é da Elétrica, mas estuda com ADS" ▸ "ponte:
+  sem ela, Diego e Elisa ficam sozinhos" ▸ "Felipe na beirada" ▸ "notas
+  parecidas, lugares muito diferentes".</li>
+<li><strong>Ponte:</strong> "como o sistema encontra esses grupos e esses lugares?
+  Modularidade e centralidade."</li>
+</ul>
+<h3>5 · Modularidade e Louvain — até 7:10</h3>
+<ul>
+<li><strong>Na tela:</strong> a definição de <em>Q</em>; o Louvain juntando os seis alunos;
+  41 movimentos, <em>Q</em> = 0,53, ≈ 2 ms.</li>
+<li><strong>Deixas (2 cliques):</strong> <em>Q</em> = dentro dos grupos menos o acaso; acima de
+  0,3 é bom ▸ Louvain junta: Diego → Elisa, Bruno → Ana, Carla, Felipe;
+  dois grupos ▸ 41 movimentos, 2 ms; Girvan–Newman, em vez de juntar,
+  corta; ~300× mais lento.</li>
+</ul>
+<hr />
+<h2>Segunda voz · a centralidade e o sistema (≈ 7 min 45 s)</h2>
+<h3>6 · Centralidade — até 8:35</h3>
+<ul>
+<li><strong>Entrada:</strong> "Falta o lugar de cada aluno."</li>
+<li><strong>Na tela:</strong> a tabela grau · intermediação · autovetor; os papéis.</li>
+<li><strong>Deixas (4 cliques):</strong> "quem é importante na rede?" ▸ grau: a Carla
+  com os cinco ▸ intermediação (Freeman): só pela Carla, o gargalo ▸
+  autovetor (Bonacich): o bloco denso ▸ papéis: <strong>referência</strong> (muito
+  ligado dentro do grupo), <strong>ponte</strong> (liga grupos), <strong>periférico</strong> (poucas
+  ligações); Carla ponte, Felipe periférico; nas disciplinas, os gargalos
+  do currículo.</li>
+</ul>
+<h3>7 · O edugraph ao vivo — até 14:55</h3>
+<p><strong>Parte 1 · como funciona (≈ 2 min 55 s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Quando</th>
+<th>Faça</th>
+<th>Diga (deixa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no slide</td>
+<td>—</td>
+<td>Python com NetworkX, FastAPI, React. Três módulos que não importam um ao outro; testes garantem a regra e a ausência de aprendizado de máquina.</td>
+</tr>
+<tr>
+<td>abrir</td>
+<td>Alt+Tab; no tour, <strong>Pular tour</strong></td>
+<td>turma inventada de Computação, três áreas; área e desfecho fora do grafo</td>
+</tr>
+<tr>
+<td>Matrículas</td>
+<td>▶ com Louvain e pause</td>
+<td>o grafo bipartido do exemplo, com a turma inteira: alunos à esquerda, disciplinas à direita, cada linha uma matrícula; nota ≥ 50 vira aresta; por isso 43 dos 45 alunos; 8 disciplinas, 93 arestas</td>
+</tr>
+<tr>
+<td>Projeção</td>
+<td>clique na etapa</td>
+<td>implementada pelo grupo, sem a função pronta; 337 ligações; as grossas ficam dentro das áreas</td>
+</tr>
+<tr>
+<td>Algoritmo</td>
+<td>deixe tocar</td>
+<td>a python-louvain só devolve o resultado pronto, sem o meio do caminho; escrevemos o mesmo algoritmo de Blondel registrando cada troca; Q subindo</td>
+</tr>
+<tr>
+<td>Resultado</td>
+<td>role até <strong>Conferência</strong></td>
+<td>"uma versão nossa poderia errar": só mostra o caminho, os números vêm da biblioteca, conferida a cada execução; os mesmos grupos, Q 0,53</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Ponto de controle:</strong> ao voltar ao topo do painel, olhe o relógio. Se
+passou de <strong>11:45</strong>, pule a Olívia.</p>
+</blockquote>
+<p><strong>Parte 2 · o que o sistema mostra (≈ 3 min 20 s)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Quando</th>
+<th>Faça</th>
+<th>O que aparece</th>
+<th>Diga (deixa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Os grupos</td>
+<td>volte ao topo; em "Os grupos", <strong>passe o mouse devagar</strong> sobre cada um</td>
+<td>o resto da turma se apaga; o grupo fica sozinho, com cor e forma</td>
+<td>nome por contagem, sem modelo de linguagem: 87% Algoritmos, 73% Estruturas de Dados</td>
+</tr>
+<tr>
+<td>Grupo de Dados <em>(corte 2)</em></td>
+<td>pare em "Banco de Dados · Modelagem de Dados"</td>
+<td>a descrição e os sinais do grupo</td>
+<td>5 dos 12 alunos com sinais de afastamento: por onde começar</td>
+</tr>
+<tr>
+<td>Alice T.</td>
+<td>em "Possíveis talentos", <strong>clique na Alice</strong></td>
+<td>ela cresce, as ligações dela se destacam, o resto se apaga, a câmera aproxima; o painel abre a ficha</td>
+<td>linha grossa = mais disciplinas em comum; 14 dos 18 colegas no próprio grupo; referência, média 82 contra 70, destaque em Estruturas de Dados: "a monitora natural"</td>
+</tr>
+<tr>
+<td>Olívia N. <em>(corte 1)</em></td>
+<td>filtro <strong>Em atenção</strong> (os quatro acendem); clique na Olívia</td>
+<td>as ligações atravessam para outro grupo</td>
+<td>ponte, a que mais espalha ligações; mais da metade dos 23 colegas fora do grupo; mesmo assim em atenção: nota 58, pouco ligada ao grupo</td>
+</tr>
+<tr>
+<td>Hugo G.</td>
+<td>filtro <strong>Risco de evasão</strong> (os oito acendem); clique no Hugo</td>
+<td>poucas ligações, todas finas, todas no próprio grupo</td>
+<td>uma disciplina só; "a mesma nota da Olívia, 58, e um lugar completamente diferente"; risco = três sinais em desvios-padrão (o quanto o aluno se afasta da média da turma), pesos fixados antes</td>
+</tr>
+<tr>
+<td>limpar</td>
+<td>desmarque o filtro; clique no fundo do grafo</td>
+<td>o grafo volta ao normal</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Revelar</td>
+<td>marque <strong>Revelar</strong></td>
+<td>as áreas que o gerador criou</td>
+<td>100% dos alunos na área certa</td>
+</tr>
+<tr>
+<td>sair</td>
+<td>Alt+Tab para os slides</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Se sobrar tempo</strong> (fora da conta, ≈ 40 s cada):</p>
+<ul>
+<li>"Papel de cada nó" → <strong>Ponte</strong> e "Como ver" → <strong>Intermediação</strong>: as
+  seis pontes acendem e crescem; "é a intermediação do slide anterior,
+  numa turma de 43 alunos".</li>
+<li>Girvan–Newman ao vivo: aresta vermelha = próximo corte; pico da curva;
+  3 grupos, Q 0,49, ~300× mais lento.</li>
+</ul>
+<hr />
+<h2>Terceira voz · os resultados e o fecho (≈ 5 min 5 s)</h2>
+<h3>8 · Turma fictícia — até 16:30</h3>
+<ul>
+<li><strong>Na tela:</strong> Tabela 4 do TCC; ao lado, <em>Q</em> 0,467 contra 0,208 ± 0,017.</li>
+<li><strong>Deixas (3 cliques):</strong> resposta conhecida, mede o acerto ▸ mistura
+  entre áreas; pureza = fração no grupo da própria área; NMI =
+  concordância de 0 a 1; até 20%, o Louvain reproduz as áreas; pureza
+  86–100%, milissegundos ▸ o Girvan–Newman se perde: 7 grupos com 50%, 28 com
+  100%; corta sem olhar o peso ▸ contra o acaso: 0,47 contra 0,21, quinze
+  desvios; "na base real ele vai dizer o contrário".</li>
+</ul>
+<h3>9 · Open University — até 17:25</h3>
+<ul>
+<li><strong>Na tela:</strong> matrícula 0,773 contra 0,781; ambiente virtual 5 a 9× o
+  acaso.</li>
+<li><strong>Deixas (2 cliques):</strong> pública, anônima, 28 mil alunos ▸ matrícula:
+  0,77 parece ótimo, mas o acaso dá 0,78; 92% num módulo só (módulo = a
+  disciplina deles); o sistema disse que não há grupo ▸ ambiente virtual:
+  5 a 9× o acaso.</li>
+<li><strong>Fora da fala:</strong> o achado da ponderação (simples some, alocação de
+  recursos mantém) fica para as perguntas.</li>
+</ul>
+<h3>10 · O desfecho que o grafo nunca viu — até 18:30</h3>
+<ul>
+<li><strong>Na tela:</strong> faixas de autovetor (89,3% · 52,6% · 18,4% · 10,5%; turma
+  42,7%); pouco engajados 69%; "não é previsão".</li>
+<li><strong>Deixas (3 cliques):</strong> "só agora entra o desfecho" ▸ 89% contra 10%
+  ▸ pouco engajados 69%; 197 de risco alto, 94% ▸ <strong>não é previsão</strong>:
+  quem desiste para de acessar; aponta onde olhar.</li>
+</ul>
+<h3>11 · Conclusão — até 19:35</h3>
+<ul>
+<li><strong>Na tela:</strong> objetivo atendido; quatro achados; limitações e próximos
+  passos.</li>
+<li><strong>Deixas (2 cliques):</strong> "o objetivo foi atendido" ▸ os quatro temas
+  viraram código; soube dizer quando não havia grupo ▸ limites: não é
+  previsão, redes pequenas, Girvan–Newman não escala; próximos: dados
+  brasileiros e as primeiras semanas.</li>
+</ul>
+<h3>12 · Referências e encerramento — até 20:00</h3>
+<ul>
+<li><strong>Na tela:</strong> as 43 referências do TCC e o Inep; depois, o slide de
+  perguntas.</li>
+<li><strong>Deixas:</strong> "todas as referências do trabalho, mais o Inep" →
+  "Agradecemos a atenção de todos e ao nosso orientador. Ficamos à
+  disposição."</li>
+</ul>
+<hr />
+<h2>Se passar de 20 minutos no ensaio</h2>
+<p>Corte nesta ordem:</p>
+<ol>
+<li>A Olívia na demonstração (≈ 35 s). No Hugo, diga só "tem nota 58".</li>
+<li>A parada no grupo de Dados na demonstração (≈ 15 s).</li>
+<li>No slide 6, a frase sobre os gargalos do currículo (≈ 5 s).</li>
+</ol>
+<hr />
+<h2>Perguntas da banca (10 min)</h2>
+<ul>
+<li>Responda curto e devolva: "isso responde?". As respostas prontas estão
+  em "Se perguntarem", no fim do <a href="#doc-enredo"><code>ENREDO.md</code></a>.</li>
+<li><strong>Quem responde:</strong> quem apresentou a parte da pergunta. Problema,
+  exemplo, modularidade e Louvain → primeira voz; centralidade, sistema e
+  código → segunda voz; números e limitações → terceira voz.</li>
+<li><strong>Apoio na tela:</strong> a apresentação HTML tem o apêndice técnico (tecla A):
+  escore <em>z</em>, Girvan–Newman passo a passo, arquitetura, testes,
+  limitações e fórmulas. <strong>D</strong> volta à demonstração.</li>
+<li>As perguntas mais prováveis:<ul>
+<li>se é previsão (não);</li>
+<li>se o risco é aprendizado de máquina (não: escore <em>z</em> com pesos fixos);</li>
+<li>de onde vem o 94% (estudo do grupo, fora do texto do TCC);</li>
+<li>por que o Girvan–Newman se perde (corta sem olhar o peso);</li>
+<li><strong>por que escrever o próprio Louvain</strong> (a biblioteca não mostra o
+caminho; a nossa só anima e é conferida com ela a cada execução; os
+números vêm da biblioteca);</li>
+<li><strong>se os sinais usam a nota</strong> (sim, a nota de cada matrícula, que é o
+peso da aresta; o que nunca entra é o desfecho);</li>
+<li>se o jeito de pesar muda o resultado (no ambiente virtual do OULAD,
+sim: o peso simples cai abaixo do acaso; a alocação de recursos se
+mantém).</li>
+</ul>
+</li>
+</ul></article>
+        <article class="markdown-content doc-hidden" id="doc-enredo"><h1>Enredo da apresentação</h1>
+<blockquote>
+<p><strong>O que é:</strong> o texto que vamos <strong>falar no dia</strong>, slide a slide. Não é
+para decorar palavra por palavra: é o jeito natural de contar cada
+parte, para ensaiar até sair com as próprias palavras. O
+<a href="#doc-roteiro"><code>ROTEIRO.md</code></a> é a versão de bolso: tempos, deixas e o que
+precisa estar na tela.</p>
+<p><strong>A defesa (segunda-feira, 07/12/2026):</strong> 20 minutos de apresentação e
+10 de perguntas da banca, no modelo da faculdade (<code>TCC_SLIDES.pptx</code>):
+capa (1 slide), introdução (1), fundamentação (livre), resultados
+(livre, pode mostrar o projeto), conclusão (1) e referências com
+<strong>todas</strong> as referências do TCC. O ideal são 12 slides. O enredo segue
+esse modelo e a ordem do texto do TCC:</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>Slide</th>
+<th>Assunto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capa</td>
+<td>1</td>
+<td>título, grupo, orientador</td>
+</tr>
+<tr>
+<td>Introdução</td>
+<td>2</td>
+<td>a evasão, o problema e o objetivo</td>
+</tr>
+<tr>
+<td>Fundamentação</td>
+<td>3</td>
+<td>uma disciplina, uma ligação (grafo bipartido e projeção)</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>os grupos e o lugar de cada aluno (comunidades)</td>
+</tr>
+<tr>
+<td></td>
+<td>5</td>
+<td>modularidade e Louvain</td>
+</tr>
+<tr>
+<td></td>
+<td>6</td>
+<td>centralidade</td>
+</tr>
+<tr>
+<td>Resultados</td>
+<td>7</td>
+<td>o edugraph ao vivo, com as partes técnicas</td>
+</tr>
+<tr>
+<td></td>
+<td>8</td>
+<td>turma fictícia: Louvain × Girvan–Newman e o teste contra o acaso</td>
+</tr>
+<tr>
+<td></td>
+<td>9</td>
+<td>a base real: Open University</td>
+</tr>
+<tr>
+<td></td>
+<td>10</td>
+<td>o desfecho que o grafo nunca viu</td>
+</tr>
+<tr>
+<td>Conclusão</td>
+<td>11</td>
+<td>objetivo atendido, limitações e próximos passos</td>
+</tr>
+<tr>
+<td>Referências</td>
+<td>12</td>
+<td>as 43 do TCC, mais o Inep</td>
+</tr>
+<tr>
+<td>Encerramento</td>
+<td>—</td>
+<td>perguntas (o "?" e o fecho do modelo)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A ideia continua a mesma: o contexto vem primeiro.</strong> A fundamentação
+abre com o exemplo dos seis alunos, sem termo técnico, e cada slide
+termina dando o nome técnico do que se viu. Nos resultados, a
+demonstração ao vivo é onde entram as partes técnicas do sistema.</p>
+<p><strong>Tempo:</strong> a fala soma ≈ 2.100 palavras. Contada a <strong>120 palavras por
+minuto</strong>, um ritmo bem calmo, dá ≈ 17 min; com os cliques e as esperas
+da demonstração, <strong>≈ 20 min</strong>. No ritmo normal de fala, 130 a 140
+palavras por minuto, fica perto de <strong>18 min</strong>. Para não depender disso,
+o roteiro tem um ponto de controle na demonstração: se o relógio passar
+de 11:45 ao chegar no painel de resultado, pule a Olívia (≈ 35 s). A
+conta por slide está no fim.</p>
+<p><strong>Como ler:</strong>
+- <strong>Na tela</strong> diz o que o slide precisa mostrar para a fala fazer
+  sentido. As figuras do exemplo dos seis alunos, do Inep e dos
+  resultados já existem na apresentação HTML (<code>index.html</code>) e podem ser
+  capturadas de lá.
+- <strong>▸</strong> marca um clique (o próximo item ou animação). Num slide sem
+  animação, é só uma pausa curta.
+- <em>Itálico entre colchetes</em> é ação ou lembrete, não se fala.</p>
+<p><strong>Como falar sem soar decorado:</strong> o texto já está escrito como se
+fala, com frases curtas e uma ideia por vez. Mesmo assim, não decore as
+frases. Decore a <strong>ordem</strong>, os <strong>números</strong> e os <strong>nomes</strong>; o resto, diga
+com as suas palavras. Na demonstração, narre o que a mão faz ("quando
+eu clico na Alice…"). Se esquecer uma frase, siga em frente: o slide
+segura. "A gente" e "nós" convivem bem na fala; não precisa escolher.</p>
+<p><strong>Os números são os do texto do TCC</strong> (<code>TCC_Grupo_16.pdf</code>, 28/11/2026):
+a Tabela 4, a turma padrão da seção 3 e os resultados do OULAD. A única
+exceção é o "94% dos 197 marcados com risco alto", que vem do estudo do
+grupo (<code>docs/orientador/estudo-apresentacao-11-2026.md</code>) e não está no
+texto; ver "Se perguntarem".</p>
+<p><strong>Atenção:</strong> a partir de 30/11/2026 este enredo não alimenta mais as
+notas do <code>index.html</code>. Ele foi escrito para os 12 slides do modelo e
+não usa o formato <code>**Na tela:** `id`</code> que o <code>aplicar_enredo.py</code> lê:
+rodar o script agora não muda nada. A apresentação HTML continua como
+estava, com as notas antigas, e serve de apoio para a demonstração e
+para as perguntas (tecla A abre o apêndice técnico).</p>
+</blockquote>
+<hr />
+<h2>Quem fala o quê (sugestão)</h2>
+<p>O texto não depende disso; o grupo decide no ensaio. Uma divisão que
+deixa cada um com 5 a 7 minutos e com começo, meio e fim próprios:</p>
+<table>
+<thead>
+<tr>
+<th>Bloco</th>
+<th>Slides</th>
+<th>Tempo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primeira voz:</strong> o problema, a ideia e os grupos</td>
+<td>1 a 5</td>
+<td>≈ 7 min 10 s</td>
+</tr>
+<tr>
+<td><strong>Segunda voz:</strong> a centralidade e o sistema (quem pilota o computador)</td>
+<td>6 e 7</td>
+<td>≈ 7 min 45 s</td>
+</tr>
+<tr>
+<td><strong>Terceira voz:</strong> os resultados e o fecho</td>
+<td>8 a 12 e encerramento</td>
+<td>≈ 5 min 5 s</td>
+</tr>
+</tbody>
+</table>
+<p>A troca de voz é um bom lugar para respirar: quem entra repete a última
+ideia de quem saiu ("Então, como o sistema encontra esses grupos?").</p>
+<hr />
+<h2>Slide 1 · Capa · ≈ 40 s</h2>
+<p><strong>Na tela:</strong> título do TCC, os três nomes com RA e o orientador.
+<em>[Se a capa tiver a imagem da rede de alunos, como na apresentação HTML,
+use a segunda metade da fala; se não, pare em "Valdo".]</em></p>
+<p>Boa noite a todos. Nós somos o Grupo 16, os nossos nomes estão aí na
+tela, e o nosso trabalho é sobre análise topológica e detecção de
+comunidades em redes complexas, com orientação do professor Clayton
+Valdo. Essa imagem é um mapa de alunos. Cada pontinho é um aluno, e cada
+cor é um grupo que o nosso sistema encontrou sozinho. A ideia é que, até
+o final, todo mundo aqui consiga ler esse mapa.</p>
+<hr />
+<h2>Slide 2 · Introdução · ≈ 1 min 40 s</h2>
+<p><strong>Na tela:</strong> o número do Inep em destaque (6 de cada 10 deixaram o
+curso; 29% até o 2º ano; 65% no ensino a distância), com a fonte; depois,
+o problema e o objetivo em uma frase cada.</p>
+<p>Vou começar pelo problema. O Inep acompanhou quem entrou na graduação em
+2015. Dez anos depois, de cada dez alunos, seis tinham deixado o curso.</p>
+<p>▸ E quase três em cada dez já tinham saído até o fim do segundo ano. Ou
+seja, cedo, quando ainda dava para agir.</p>
+<p>▸ No ensino a distância, que é o caso da base real que a gente usou,
+chega a 65%.</p>
+<p>▸ Só que a instituição já tem os dados para perceber isso antes: as
+matrículas, as notas, os acessos ao ambiente virtual. O problema é como
+eles são lidos. Ou viram uma lista, um aluno por linha, ou entram num
+modelo de previsão que é caixa-preta: dá uma resposta, mas não diz por
+quê.</p>
+<p>▸ Então o nosso objetivo foi construir um sistema que encontre grupos de
+alunos e posições críticas só com Teoria dos Grafos, sem inteligência
+artificial, e que qualquer pessoa consiga conferir. São quatro passos:
+modelar, projetar, agrupar e medir. E, para mostrar como, vamos começar
+por um exemplo bem pequeno.</p>
+<hr />
+<h2>Slide 3 · Fundamentação: uma disciplina, uma ligação · ≈ 2 min 5 s</h2>
+<p><strong>Na tela:</strong> os seis alunos (Ana, Bruno e Felipe, de ADS; Carla, Diego e
+Elisa, de Engenharia Elétrica) e as três disciplinas; as ligações
+aparecendo uma a uma, com a espessura pelo peso; no fim, os nomes
+técnicos: grafo (vértices, arestas, peso), grafo bipartido (alunos de um
+lado, disciplinas do outro, arestas só entre os dois lados), projeção,
+peso simples e alocação de recursos (Zhou <em>et al.</em>, 2007).</p>
+<p>Pensem numa universidade inventada, com seis alunos de Análise e
+Desenvolvimento de Sistemas, a ADS, e de Engenharia Elétrica, em três
+disciplinas.</p>
+<p>▸ A Ana, que é de ADS, e a Carla, que é da Elétrica, fazem Sistemas de
+Computação. Isso cria uma ligação entre as duas. E essa é a ideia
+central do trabalho: dividiu disciplina, ficou ligado. ▸ O Bruno e o
+Felipe também fazem essa, então todo mundo ali fica ligado.</p>
+<p>▸ Mas nem toda ligação pesa igual. A Ana e o Bruno dividem duas
+disciplinas, então a ligação deles é mais forte. E dividir uma turma
+lotada diz menos do que dividir uma pequena. Sistemas de Computação é a
+mais cheia, por isso as ligações que vêm só dela ficam mais finas.</p>
+<p>▸ Tudo isso tem nome na Teoria dos Grafos. Um grafo é isso: pontos, os
+vértices, ligados por linhas, as arestas. E cada aresta pode ter um
+peso, que é a força da ligação. No nosso caso, tem dois tipos de
+vértice, alunos e disciplinas, e cada aresta é uma matrícula. Ela sempre
+liga um aluno a uma disciplina, nunca dois alunos. Isso é um grafo
+bipartido. Tirar as disciplinas do meio e ligar os alunos direto é a
+projeção. Se o peso só conta as disciplinas em comum, é o peso simples.
+Se a turma lotada vale menos, é a alocação de recursos, do trabalho de
+Zhou e colegas.</p>
+<hr />
+<h2>Slide 4 · Fundamentação: os grupos e o lugar de cada aluno · ≈ 1 min 15 s</h2>
+<p><strong>Na tela:</strong> o mapa dos seis alunos com os dois grupos; a Carla marcada
+como ponte, o Felipe como beirada; as médias (Carla 69, Felipe 66).</p>
+<p>Juntando todas essas ligações, a gente tem o mapa da turma. ▸ E nele
+aparecem grupos: alunos muito ligados entre si e pouco ligados ao resto.
+Cada grupo desses é uma comunidade. Aqui são duas.</p>
+<p>▸ E vem uma surpresa: a Carla é da Elétrica, mas caiu no grupo de ADS.
+Ninguém contou para o sistema o curso de ninguém, nem quantos grupos
+existem. Ele mostra com quem cada um estuda de verdade.</p>
+<p>▸ A Carla também é a ponte: se ela sai, o Diego e a Elisa ficam
+isolados. ▸ Já o Felipe está na beirada. Faz uma disciplina só, e
+justamente a mais cheia.</p>
+<p>▸ E olhem as notas: Carla, 69; Felipe, 66. Quase a mesma nota, e lugares
+completamente diferentes. E como o sistema encontra esses grupos e esses
+lugares? Com dois conceitos: modularidade e centralidade.</p>
+<hr />
+<h2>Slide 5 · Fundamentação: modularidade e Louvain · ≈ 1 min 30 s</h2>
+<p><strong>Na tela:</strong> a definição de modularidade <em>Q</em> (Newman; Girvan, 2004),
+"acima de 0,3, grupos bem definidos"; o Louvain juntando os seis alunos
+em quatro movimentos (Blondel <em>et al.</em>, 2008); embaixo, "na turma da
+demonstração: 41 movimentos, <em>Q</em> = 0,53, ≈ 2 ms".</p>
+<p>Para achar comunidades, primeiro é preciso uma nota que diga se uma
+divisão em grupos é boa. Essa nota é a modularidade, o Q, de Newman e
+Girvan: quanto das ligações fica dentro dos grupos,
+comparado com o que ficaria ali por acaso. Acima de 0,3, os grupos já
+costumam ser bem definidos.</p>
+<p>▸ O Louvain, de Blondel e colegas, procura a divisão com o maior Q, e
+faz isso juntando. Cada aluno começa sozinho e, um de cada vez, vai para
+o grupo vizinho onde o Q mais sobe. O Diego vai para o da Elisa, o Bruno
+para o da Ana, depois a Carla e o Felipe. Quando ninguém mais quer
+mudar, ele para. E sobram dois grupos, os mesmos do mapa.</p>
+<p>▸ Na turma da demonstração, com 43 alunos, são 41 movimentos em uns dois
+milissegundos. O Girvan–Newman faz o contrário: em vez de juntar, vai
+cortando a ligação por onde passam mais caminhos. E é umas 300 vezes
+mais lento.</p>
+<hr />
+<h2>Slide 6 · Fundamentação: centralidade · ≈ 1 min 25 s</h2>
+<p><strong>Na tela:</strong> a tabela dos seis alunos com grau, intermediação e
+autovetor (Carla 1,00 · 0,60 · 0,56); as três perguntas; os papéis
+(Freeman, 1977; Bonacich, 1987).</p>
+<p>Agora falta o lugar de cada aluno. Para isso servem as métricas de
+centralidade. Cada uma responde de um jeito a mesma pergunta: quem é
+importante nessa rede?</p>
+<p>▸ O grau é com quantos colegas o aluno está ligado. A Carla, com os
+outros cinco. ▸ A intermediação, de Freeman, olha por onde os caminhos
+passam. Todo caminho até o Diego e a Elisa passa pela Carla: ela é o
+gargalo. ▸ E o autovetor, de Bonacich, valoriza quem está ligado a gente
+bem ligada. Por isso Ana, Bruno e Carla quase empatam: são o bloco mais
+denso.</p>
+<p>▸ Juntando o quanto o aluno se liga dentro do grupo e o quanto se
+espalha para fora, o sistema dá um papel para cada um. Referência é quem
+é muito ligado dentro do grupo. Ponte liga grupos diferentes. Periférico
+tem poucas ligações. Aqui, a Carla é ponte e o Felipe, periférico. E,
+nas disciplinas, a intermediação mostra os gargalos do currículo.</p>
+<hr />
+<h2>Slide 7 · Resultados: o edugraph ao vivo · ≈ 6 min 20 s</h2>
+<p><strong>Na tela:</strong> antes de entrar, o que é o sistema (Python com NetworkX,
+NumPy e pandas · API FastAPI · interface React com Cytoscape.js · três
+módulos que não importam um ao outro). Depois, o próprio sistema no
+navegador (<code>http://127.0.0.1:8000/?tour</code>), ou o slide da demonstração da
+apresentação HTML (tecla D, Enter). No painel de resultado, a fala usa
+três alunos da turma padrão: <strong>Alice T.</strong> (referência e talento),
+<strong>Olívia N.</strong> (ponte, em atenção) e <strong>Hugo G.</strong> (risco alto).
+<em>[Não sorteie outra turma: os números e os nomes abaixo são os da turma
+padrão, 45 alunos e 20% de mistura.]</em></p>
+<p><em>[Ainda no slide.]</em> Então, o resultado prático do trabalho é o
+edugraph: Python com NetworkX, uma API em FastAPI e uma interface web em
+React. Por dentro são três módulos, Dados, Comunidades e Centralidade, e
+um não usa o código do outro: eles só conversam por arquivos, num
+formato fixo. E testes automatizados garantem essa regra e que nenhuma
+biblioteca de aprendizado de máquina entra no projeto.</p>
+<p><em>[Abra o sistema. No tour, "Pular tour".]</em> Essa turma é inventada, um
+curso de Computação gerado na hora, com três áreas: Desenvolvimento,
+Infraestrutura e Dados. A área e o desfecho de cada aluno ficam num
+arquivo separado, que o grafo nunca lê.</p>
+<p><em>[▶ com Louvain; pause na etapa Matrículas.]</em> Primeira etapa, as
+matrículas. É o mesmo grafo bipartido do exemplo, agora com a turma
+inteira: alunos à esquerda, disciplinas à direita, e cada linha é uma
+matrícula. Ela só vira aresta se a nota for pelo menos 50. Por isso
+aparecem 43 alunos, e não 45: dois não chegaram a 50 em nenhuma
+disciplina. São 8 disciplinas e 93 arestas.</p>
+<p><em>[Etapa Projeção.]</em> Segunda etapa, a projeção. Essa a gente implementou
+do zero, sem a função pronta da biblioteca. O código passa por cada
+disciplina e vai somando o peso de cada par de alunos que fez aquela
+disciplina, sem montar a matriz inteira. Saem 337 ligações, e reparem
+que as mais grossas já ficam dentro das áreas.</p>
+<p><em>[Etapa Algoritmo; deixe tocar.]</em> Terceira etapa, o Louvain, movimento
+por movimento. A python-louvain, que a gente usa
+nas análises, só entrega o resultado pronto, não mostra o caminho. Então
+a gente escreveu o mesmo algoritmo de Blondel registrando cada troca de
+grupo. É isso que está no painel: os movimentos, os grupos e o Q
+subindo.</p>
+<p><em>[Etapa Resultado; role até "Conferência".]</em> Só que uma versão nossa
+poderia ter erro. Por isso ela só mostra o caminho: os números do
+trabalho vêm da biblioteca, e a tela compara as duas toda vez que roda.
+Aqui, mesmos grupos e mesmo Q, 0,53.</p>
+<p><em>[Volte ao topo do painel; em "Os grupos", passe o mouse devagar sobre
+cada um.]</em> Agora, o que o sistema entrega. Quando eu passo o mouse num
+grupo, o resto da turma se apaga e ele fica sozinho, com a cor e a forma
+dele. O nome vem das disciplinas que o grupo mais faz, por contagem, sem
+modelo de linguagem: aqui, 87% fazem Algoritmos e 73%, Estruturas de
+Dados. <em>[Pare em "Banco de Dados · Modelagem de Dados".]</em> E este, o de
+Dados, concentra 5 dos 12 alunos com sinal de afastamento. Se eu fosse
+da coordenação, começaria por aqui.</p>
+<p><em>[Em "Possíveis talentos", clique na Alice T.]</em> Agora um aluno. Quando
+eu clico na Alice, ela cresce, as ligações dela ficam em destaque e o
+resto se apaga. Quanto mais grossa a linha, mais disciplinas ela divide
+com aquele colega. Quase todas ficam dentro do grupo: 14 dos 18
+colegas. E aqui do lado o sistema explica: ela é referência no grupo,
+tem média 82, contra 70 da turma, e se destaca em Estruturas de Dados. É
+a monitora natural.</p>
+<p><em>[Primeiro corte se o tempo apertar: ver o ROTEIRO. Clique no filtro "Em
+atenção": os quatro se acendem no grafo. Clique na Olívia N.]</em> Agora
+comparem com a Olívia. As ligações dela atravessam para outro grupo:
+mais da metade dos 23 colegas dela está fora. Ela é ponte, quem mais
+espalha ligações na turma. E, mesmo assim, está em atenção: nota 58 e
+pouco ligada ao próprio grupo.</p>
+<p><em>[Clique no filtro "Risco de evasão": os oito se acendem. Clique no Hugo
+G.]</em> E o Hugo. Ele faz uma disciplina só, e todas as ligações dele são
+finas e ficam dentro do grupo. Mesma nota da Olívia, 58, e um lugar
+completamente diferente na rede. O risco junta três sinais: quantas
+disciplinas o aluno faz, como vai nas notas e o quanto está ligado ao
+grupo. Cada um medido em desvios-padrão, ou seja, o quanto ele se afasta
+da média da turma. E os pesos foram fixados antes de a gente olhar
+qualquer desfecho. <em>[Desmarque o filtro e clique no fundo do grafo para
+limpar a seleção.]</em></p>
+<p><em>[Marque "Revelar".]</em> Para fechar, a conferência com as áreas que o
+gerador criou: o Louvain acertou cem por cento dos alunos, sem saber
+nada delas.</p>
+<p><em>[Volte aos slides.]</em></p>
+<blockquote>
+<p><strong>Se o relógio permitir</strong> (≈ 40 s cada, nesta ordem; fora da contagem
+de tempo):</p>
+<ul>
+<li><em>[Em "Papel de cada nó", clique em Ponte; em "Como ver", escolha
+  Intermediação.]</em> Se eu filtrar só as pontes e mudar o tamanho para
+  intermediação, as seis pontes acendem e crescem. É a intermediação do
+  slide anterior, numa turma de 43 alunos.</li>
+<li><em>[Troque para Girvan–Newman e aperte ▶.]</em> E se eu trocar para o
+  Girvan–Newman: essa ligação em vermelho é a próxima que ele vai
+  cortar. A cada corte ele recalcula tudo e, no fim, fica com o corte de
+  maior Q, esse pico da curva. Dá três grupos, Q 0,49, mas leva meio
+  segundo, umas 300 vezes mais que o Louvain.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>Slide 8 · Resultados: turma fictícia · ≈ 1 min 35 s</h2>
+<p><strong>Na tela:</strong> a Tabela 4 do TCC (mistura de 0%, 20%, 50% e 100%; <em>Q</em>,
+grupos, pureza, NMI e tempo dos dois algoritmos); ao lado, o teste contra
+o acaso em <code>synthetic_v1</code>: <em>Q</em> real 0,467 contra 0,208 ± 0,017 nas
+redes embaralhadas, 15,4 desvios acima.</p>
+<p>Nessa turma a gente sabe a resposta certa, então dá para medir o
+acerto. ▸ Rodamos os dois algoritmos na mesma turma, mudando só
+a mistura entre áreas, que é a chance de um aluno fazer uma disciplina
+de fora da área dele. E medimos duas coisas: a pureza, quantos alunos
+caíram num grupo da própria área, e a NMI, uma concordância de zero a um
+entre grupos e áreas. Até 20% de mistura, o Louvain acerta as três áreas
+em cheio. E mantém três grupos em todos os níveis, com pureza entre 86 e
+100%, em milissegundos.</p>
+<p>▸ O Girvan–Newman se perde antes: com 50% de mistura já faz 7 grupos;
+com 100%, 28. É que ele corta só pelo número de caminhos, sem olhar o
+peso, e acaba cortando dentro das áreas.</p>
+<p>▸ E esses grupos não são acaso. Numa turma inventada maior, de 98
+alunos, o Q real é 0,47. Embaralhando quem fez o quê, cai para 0,21. O
+real fica quinze desvios acima do acaso. Guardem esse teste, porque na
+base real ele vai dizer o contrário.</p>
+<hr />
+<h2>Slide 9 · Resultados: a base real, Open University · ≈ 55 s</h2>
+<p><strong>Na tela:</strong> por matrícula, <em>Q</em> real 0,773 contra 0,781 do acaso (91,8%
+cursam um módulo só); pelo ambiente virtual, <em>Q</em> de 5 a 9 vezes o do
+acaso em três turmas (BBB 2013J, FFF 2013J, DDD 2014J). O achado da
+ponderação pode ficar no slide, sem fala; ver "Se perguntarem".</p>
+<p>Agora a base real, da Open University, do Reino Unido: pública, anônima,
+com mais de 28 mil alunos. ▸ Ligando os alunos pela matrícula, o Q dá
+0,77. Parece ótimo, só que o acaso dá 0,78. Quase 92% dos alunos fazem
+um módulo só, que é como eles chamam a disciplina. Então não tem grupo
+nenhum para encontrar. E o sistema disse isso, em vez de inventar
+comunidade.</p>
+<p>▸ Agora, ligando os alunos pelos materiais que eles acessaram no
+ambiente virtual, os grupos aparecem. O Q é baixo, mas fica de cinco a
+nove vezes acima do acaso, em três turmas diferentes.</p>
+<hr />
+<h2>Slide 10 · Resultados: o desfecho que o grafo nunca viu · ≈ 1 min 5 s</h2>
+<p><strong>Na tela:</strong> não conclusão por faixa de autovetor na turma BBB 2013J,
+1.870 alunos (89,3% · 52,6% · 18,4% · 10,5%; turma 42,7%); o grupo
+"pouco engajados" com 69%; o aviso "não é previsão".</p>
+<p>Só agora entra o desfecho, que o grafo nunca viu: quem foi aprovado,
+quem reprovou e quem desistiu. Na turma do módulo BBB de 2013, com 1.870
+alunos, ▸ a gente dividiu os alunos em quatro faixas pela centralidade
+de autovetor. Na faixa mais baixa, 89% reprovaram ou desistiram. Na mais
+alta, 10%. A média da turma é 43%.</p>
+<p>▸ O grupo de pouco engajados que o Louvain encontrou teve 69% de
+reprovação ou desistência. E, dos 197 alunos marcados com risco alto,
+94%.</p>
+<p>▸ Mas isso não é previsão. Quem desiste para de acessar o ambiente e,
+claro, fica com a centralidade menor. Então a centralidade mede o
+engajamento acumulado. O sistema mostra onde olhar; quem decide o que
+fazer é a instituição.</p>
+<hr />
+<h2>Slide 11 · Conclusão · ≈ 1 min 5 s</h2>
+<p><strong>Na tela:</strong> "o objetivo foi atendido"; quatro achados (modelar e
+projetar, agrupar, medir, explicar); uma linha de limitações e uma de
+próximos passos.</p>
+<p>Voltando ao objetivo: encontrar padrões em dados educacionais só com
+Teoria dos Grafos, sem inteligência artificial. Ele foi atendido.</p>
+<p>▸ Os quatro temas da fundamentação viraram código, conferido com o
+NetworkX. O Louvain acertou as áreas criadas. As centralidades separaram
+89% de 10% de não conclusão. O gargalo do currículo não é a disciplina
+que mais reprova. Tudo vem explicado, com nome, papel e motivo. E,
+quando não tinha grupo, o sistema soube dizer.</p>
+<p>▸ Agora, os limites. Não é previsão, como a gente viu. O laboratório só anima redes pequenas. E o
+Girvan–Newman não dá conta de bases grandes. O próximo passo é testar
+com dados de uma instituição brasileira e medir a centralidade só nas
+primeiras semanas, para ver se ela antecipa o desfecho.</p>
+<hr />
+<h2>Slide 12 · Referências · ≈ 10 s</h2>
+<p><strong>Na tela:</strong> as 43 referências do TCC (seção "Referências
+bibliográficas" do texto), mais o Inep (<em>Resumo técnico do Censo da
+Educação Superior 2024</em>, 2026), que só aparece na introdução da
+apresentação. Se algum slide citar outro autor que não está no texto,
+ele também entra aqui.</p>
+<p>Aqui estão todas as referências do trabalho, as mesmas do texto, mais o
+relatório do Inep da introdução.</p>
+<hr />
+<h2>Encerramento · ≈ 15 s</h2>
+<p><strong>Na tela:</strong> o slide de perguntas do modelo.</p>
+<p>Bom, é isso. Agradecemos a atenção de todos, e em especial ao nosso
+orientador. Agora ficamos à disposição para as perguntas.</p>
+<hr />
+<h2>Se perguntarem</h2>
+<p>Respostas curtas, no mesmo tom. O detalhe técnico está no apêndice da
+apresentação HTML (tecla A); entre colchetes, o slide de apoio.</p>
+<section class="faq-card"><h4 class="faq-question"><strong>"Então o sistema diz quem vai desistir?"</strong></h4><div class="faq-answer"><p>
+Não. Ele diz quem está se afastando da turma e por quê. Quem decide o que
+fazer é a instituição. E, no OULAD, parte do sinal é mecânica: quem
+desiste para de acessar.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que não usar inteligência artificial, que talvez acertasse mais?"</strong></h4><div class="faq-answer"><p>
+Talvez acertasse, mas não explicaria por quê. Para um coordenador chamar
+um aluno para conversar, ele precisa saber o motivo.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Esse cálculo de risco não é aprendizado de máquina?"</strong></h4><div class="faq-answer"><p>
+Não. Não há treino: é o escore z, quantos desvios o aluno está da média
+da turma, com pesos de 0,35, 0,35 e 0,30 e cortes de 0,25 e 0,50
+fixados antes de olhar o desfecho. <em>[Apoio: <code>escore-z</code> e <code>a-sinais</code>.]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"De onde vem o 94% dos 197?"</strong></h4><div class="faq-answer"><p>
+Do estudo do grupo sobre o OULAD, com os resultados completos
+(<code>docs/orientador/estudo-apresentacao-11-2026.md</code>, seção 5). Não está no
+texto do TCC, que traz as faixas de autovetor e o grupo de pouco
+engajados; se a banca preferir, ficamos com esses dois.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que vocês escreveram o próprio Louvain, se já existe biblioteca?"</strong></h4><div class="faq-answer"><p>
+Porque a biblioteca não mostra o caminho. A python-louvain devolve só o
+resultado: numa turma pequena, um retrato com todo mundo sozinho e outro
+com os grupos finais. A do NetworkX entrega, no máximo, um retrato por
+nível. Para a tela mostrar cada troca, escrevemos o mesmo algoritmo de
+Blondel, com as duas fases: cada aluno, numa ordem fixada pela semente,
+vai para o grupo vizinho em que o Q mais sobe; quando ninguém mais se
+move, cada grupo vira um nó só e tudo recomeça um nível acima. A
+diferença é que cada movimento fica registrado.</p><p>Mas ela <strong>não substitui a biblioteca</strong>. Os resultados do trabalho, a
+Tabela 4 e o OULAD, vêm da python-louvain; a nossa versão só anima o
+laboratório. E ela é conferida de dois jeitos: um teste automatizado
+exige que o Q dela fique a menos de 0,02 do da biblioteca, e a própria
+tela compara as duas partições a cada execução. Nesta turma, são
+idênticas. O Q mostrado sai sempre da nossa implementação da
+modularidade, que é conferida com o NetworkX.
+<em>[Apoio: <code>src/edugraph/lab/trace.py</code>; TCC, seção 3.3.]</em></p><ul>
+<li><em>"E se as partições forem diferentes?"</em> A tela avisa: "as partições
+  diferem em alguns nós". O Louvain depende da ordem em que visita os
+  alunos; por isso a ordem é fixada pela semente, e a mesma turma dá
+  sempre o mesmo resultado.</li>
+<li><em>"Por que não fizeram o Louvain à mão para tudo, então?"</em> Foi uma
+  decisão registrada (ADR-0010): a otimização gulosa é onde erros sutis
+  se escondem, e uma partição errada comprometeria os resultados. Para
+  os números, preferimos a biblioteca; à mão, fizemos a projeção, a
+  modularidade e o autovetor, todos conferidos com o NetworkX.</li>
+<li><em>"E o Girvan–Newman da tela?"</em> Esse não precisou de versão própria: o
+  passo a passo usa o mesmo cálculo da biblioteca, e um teste confere que
+  a partição final é idêntica.</li>
+</ul></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"De onde vêm os seis alunos do exemplo?"</strong></h4><div class="faq-answer"><p>
+Os nomes e os cursos são inventados; as matrículas e as notas são do caso
+de teste <code>tiny_v1</code>, que o grupo resolveu à mão. Os testes automatizados
+comparam o sistema com esses valores calculados no papel.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"O jeito de pesar as ligações muda o resultado?"</strong></h4><div class="faq-answer"><p>
+Na base real, muda. Pelo ambiente virtual, com o peso simples, que premia
+quem acessa muitos materiais, o sinal de grupo cai abaixo do acaso; com a
+alocação de recursos, ele se mantém. A escolha da ponderação decide se o
+sinal aparece. <em>[Apoio: <code>docs/artigo/decisoes-metodologicas.md</code>.]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que o Girvan–Newman se perde com a mistura?"</strong></h4><div class="faq-answer"><p>
+Ele escolhe a aresta a cortar só pelo número de caminhos mínimos, sem o
+peso; com muita mistura, as arestas de dentro das áreas também viram
+passagem. Considerar o peso é um dos próximos passos.
+<em>[Apoio: <code>girvan-newman</code> e <code>a-gn</code>.]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"A Tabela 4 é de uma execução só?"</strong></h4><div class="faq-answer"><p>
+Sim, os tempos são de uma execução. O Louvain e o gerador usam semente
+fixa, então a partição se repete igual; o que pode variar é o tempo, em
+milissegundos.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que nota mínima 50 para virar aresta?"</strong></h4><div class="faq-answer"><p>
+É o critério de aresta declarado do grafo, um parâmetro do sistema que
+pode ser ajustado, não uma inferência. O efeito é tirar do grafo quem não
+passou do limite: na turma da demonstração, dois dos 45 alunos; no OULAD,
+mais gente, e isso está entre as limitações. <em>[Apoio: <code>limites-futuro</code>.]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que procurar dentro da comunidade, e não só pela nota?"</strong></h4><div class="faq-answer"><p>
+A comunidade dá o contexto que a nota não dá, mostra o isolamento, que
+costuma vir antes da desistência, e permite agir no grupo inteiro.
+<em>[Apoio: <code>por-que-comunidade</code>.]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Não é injusto marcar um aluno como risco?"</strong></h4><div class="faq-answer"><p>
+Por isso a palavra na tela é "atenção", e por isso o motivo vem escrito.
+É um convite para conversar, não um rótulo.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Os sinais usam a nota?"</strong></h4><div class="faq-answer"><p>
+Usam a nota de cada matrícula, que é o peso da aresta: o sinal de
+intensidade compara essa nota com a média da disciplina, e é daí que vem
+o "nota média 58, abaixo da turma". O que nunca entra é o desfecho. A
+frase do painel dizia "nenhuma nota", e foi corrigida em 30/11/2026
+(C-OBS-17); se o sistema da defesa for compilado antes disso, ela ainda
+aparece, e a resposta é esta.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Mas a nota não entra no mapa?"</strong></h4><div class="faq-answer"><p>
+A nota de cada disciplina entra, no critério de aresta. O que fica fora
+é o desfecho: se aprovou, reprovou ou desistiu.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"60% de evasão não é exagero?"</strong></h4><div class="faq-answer"><p>
+É o número do Inep para quem entrou em 2015, acompanhado por dez anos, e
+conta quem deixou o curso em que entrou, inclusive quem só trocou de
+curso. Por isso falamos em "deixaram o curso".</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Os dados dos alunos estão expostos?"</strong></h4><div class="faq-answer"><p>
+Os dados reais são públicos e anônimos, da Open University. Os alunos com
+nome são inventados.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Funciona na UniAnchieta?"</strong></h4><div class="faq-answer"><p>
+O método funciona com qualquer lista de matrículas. Testar com dados de
+uma instituição brasileira é o próximo passo natural.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Como vocês sabem que a implementação está certa?"</strong></h4><div class="faq-answer"><p>
+A projeção, a modularidade e o autovetor feitos pelo grupo são conferidos
+com o NetworkX por testes automatizados; na versão atual, 427 testes
+passaram. E o Louvain da tela é comparado com a biblioteca a cada
+execução. <em>[Apoio: <code>verificacao</code> e <code>testes</code>.]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Como o sistema é por dentro?"</strong></h4><div class="faq-answer"><p>
+Três módulos que não usam o código um do outro e conversam por arquivos
+num formato fixo; o laboratório os compõe e a API só faz a ponte com a
+tela. <em>[Apoio: <code>arquitetura</code> e <code>clique</code>.]</em></p></div></section>
+<hr/>
+<h2>Mais perguntas possíveis da banca</h2>
+<p>Mais 21 perguntas que a banca pode fazer sobre a apresentação e sobre o
+projeto, com respostas tiradas do texto do TCC e do repositório. Seguem o
+tom de "Se perguntarem": responda curto e ofereça o detalhe só se pedirem.
+Entre colchetes, onde está o apoio.</p>
+
+<h3>Os dados</h3>
+<section class="faq-card"><h4 class="faq-question"><strong>"De onde vêm os dados utilizados no projeto?"</strong></h4><div class="faq-answer"><p>
+De duas fontes, que nunca se misturam.</p><ul>
+<li><strong>Dados reais: o OULAD</strong> (<em>Open University Learning Analytics
+Dataset</em>), da Open University, uma universidade a distância do Reino
+Unido, publicado por Kuzilek, Hlosta e Zdrahal na <em>Scientific Data</em> em
+2017. É público, anonimizado e tem licença aberta (CC BY 4.0). São sete
+tabelas: cursos, avaliações, cadastro dos alunos, matrículas, notas,
+recursos do ambiente virtual e cliques por dia. Cobre ofertas de 2013 e
+2014: 7 módulos em 22 ofertas, 6.364 recursos do AVA e 10.655.280
+registros diários de interação. Baixamos o arquivo do espelho oficial no
+UCI Machine Learning Repository (id 349), porque o link do site da Open
+University dava erro 404 em 18/09/2026. O script confere o SHA-256 do
+arquivo antes de extrair. O ETL nem chega a carregar gênero, região, idade,
+escolaridade, índice socioeconômico e deficiência.</li>
+<li><strong>Dados fictícios: o gerador sintético do grupo.</strong> A turma de
+Computação da demonstração é gerada na hora, com semente fixa, nomes
+inventados e desfecho sorteado. As bases <code>synthetic_v1</code> e
+<code>synthetic_v2</code> são fixas e versionadas no repositório, e
+<code>tiny_v1</code> é o exemplo dos seis alunos, resolvido à mão.</li>
+<li><strong>Os números da introdução</strong> vêm do Inep, no <em>Resumo técnico do
+Censo da Educação Superior 2024</em>.</li>
+</ul><p>Se perguntarem por que o TCC diz 32.593 alunos e a fala diz "mais de 28
+mil": 32.593 é o número do artigo do dataset, e cada registro ali é um
+aluno numa oferta. Como parte dos alunos cursou mais de uma oferta, são
+cerca de 28,8 mil alunos distintos.
+<em>[Apoio: <code>scripts/download_oulad.py</code>; TCC, seção 2.1; README, "Os dados".]</em></p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que uma base britânica, e não dados de uma instituição brasileira?"</strong></h4><div class="faq-answer"><p>
+Porque precisávamos de uma base pública, anonimizada, com os acessos ao
+ambiente virtual e com o desfecho de cada aluno para conferir os
+resultados no fim. A OULAD tem tudo isso e é citável. Usar dados de uma
+instituição brasileira exigiria autorização, adequação à LGPD e avaliação
+ética, o que não cabia no prazo. Por isso não afirmamos que os resultados
+valem para outras instituições: é uma universidade aberta britânica, de
+ensino a distância, com um perfil de aluno próprio. Aplicar o sistema a
+dados brasileiros é o primeiro dos próximos passos.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Vocês trocaram a matrícula pelo ambiente virtual quando viram que a matrícula não dava grupo. Isso não é escolher o dado que dá resultado?"</strong></h4><div class="faq-answer"><p>
+Não, por três motivos. O critério de aresta é um parâmetro do sistema
+desde o início (ADR-0007), e a participação no ambiente virtual já estava
+entre os critérios previstos, no modelo Aluno → Comportamento. Também não
+escondemos o resultado da matrícula: ele está no slide 9, e mostra que ali
+não há grupo. E os dois passaram pelo mesmo teste contra o acaso. O do
+ambiente virtual foi repetido em três turmas diferentes (BBB 2013J, FFF
+2013J e DDD 2014J), com <em>Q</em> de 5 a 9 vezes o do acaso. A explicação está
+no número de ligações de cada aluno: pela matrícula, o aluno típico tem 1
+(cursa um módulo só); pelo ambiente virtual, 40 recursos.</p></div></section>
+
+<h3>O método</h3>
+<section class="faq-card"><h4 class="faq-question"><strong>"No ambiente virtual o <em>Q</em> é 0,08, muito abaixo dos 0,3 que vocês citaram. Como dizer que há comunidades?"</strong></h4><div class="faq-answer"><p>
+O 0,3 vale para redes esparsas. A projeção do ambiente virtual é quase
+completa: 1.746.901 dos 1.747.515 pares possíveis de alunos estão ligados,
+porque quase todo par acessou algum recurso em comum. Nessa rede, o <em>Q</em>
+absoluto é sempre pequeno, e a informação está nos pesos. O que vale é
+comparar com o acaso na mesma rede: 0,08 contra 0,016 das réplicas
+embaralhadas, cinco vezes mais e a mais de 200 desvios-padrão. O caso
+oposto é a matrícula: 0,77 parecia ótimo, mas o acaso dava 0,78. A
+estrutura do ambiente virtual é inequívoca, mas fraca, e é assim que o
+texto a descreve.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"O que é exatamente uma réplica nula, e por que cinco?"</strong></h4><div class="faq-answer"><p>
+É a mesma turma com as matrículas sorteadas de novo: cada aluno continua
+com o mesmo número de disciplinas, e cada disciplina com o mesmo número de
+alunos, mas muda quem cursou o quê. Rodamos o mesmo Louvain em cada
+réplica e medimos a distância em desvios-padrão:
+<em>z</em> = (<em>Q</em> real − média do acaso) / desvio do acaso. O critério, fixado
+antes, é <em>z</em> ≥ 3 para dizer que há estrutura. Isso é necessário porque a
+modularidade encontra "grupos" até em redes aleatórias (Guimerà; Sales-Pardo;
+Amaral, 2004). Cinco é o mínimo que adotamos para dar um veredito. Não é um
+teste de significância estatística, é uma distância. Se pedirem o detalhe:
+o <em>z</em> = 15,4 da turma sintética usa o desvio populacional; com o desvio
+amostral, dá 13,8, ainda muito acima de 3.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Validar o algoritmo numa turma que vocês mesmos geraram não é circular?"</strong></h4><div class="faq-answer"><p>
+Seria, se o algoritmo soubesse as áreas, mas ele não sabe: a área de cada
+aluno fica fora do grafo e só é cruzada com o resultado em "Revelar". A
+OULAD não tem uma resposta certa conhecida, então a turma sintética é o
+único jeito de medir o acerto. E o gerador também serviu para fazer o
+método falhar: com mais mistura, o Girvan–Newman chega a 28 grupos e a
+pureza do Louvain cai para 86%. A <code>synthetic_v2</code> previu, antes do
+download, que a esparsidade esconde os grupos, e a OULAD confirmou isso
+depois. Dados sintéticos nunca entram no grafo dos dados reais. A
+limitação que fica, e que está no TCC, é que os indicadores de risco foram
+conferidos numa turma cujo desfecho também é sorteado.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que medir com pureza e NMI? Não basta uma?"</strong></h4><div class="faq-answer"><p>
+Porque elas falham em sentidos opostos. A pureza é a porcentagem de alunos
+num grupo cuja maioria é da área deles, e ela sobe quando se divide mais:
+um grupo por aluno dá 100% de pureza. A NMI, a informação mútua
+normalizada, penaliza dividir uma área em vários grupos. Na
+<code>synthetic_v2</code>, a pureza ficou em 0,86 e a NMI caiu para 0,50. Só
+com a pureza, pareceria que o método resiste à esparsidade, e ele não
+resiste. As duas são contas sobre partições já prontas, implementadas pelo
+grupo; não há treino.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que projetar? Não dava para encontrar comunidades direto no grafo bipartido?"</strong></h4><div class="faq-answer"><p>
+O Louvain, o Girvan–Newman e as três centralidades foram definidos para
+grafos com um único tipo de vértice, e a projeção é a forma usual de
+aplicá-los (Zhou <em>et al.</em>, 2007). Ela tem custo, e o trabalho o
+assume: perde informação, cada disciplina vira um bloco em que todo mundo
+se liga a todo mundo, e a rede fica densa. Por isso a projeção é ponderada
+e todo resultado é comparado com o acaso, como recomenda Neal (2014).
+Existem versões da modularidade para grafos bipartidos, mas ficaram fora
+do escopo; seria uma comparação natural num trabalho futuro.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que a alocação de recursos de Zhou, e não outra ponderação?"</strong></h4><div class="faq-answer"><p>
+Porque ela dá menos peso à disciplina (ou ao recurso) que todo mundo
+acessa: cada um contribui com 1 dividido pelo número de alunos que o
+acessaram. Na OULAD isso decidiu o resultado. Mantendo só as ligações mais
+fortes, a contagem simples caiu abaixo do acaso, porque passava a ligar os
+alunos que mais clicam (efeito de volume, não de afinidade). Com a
+alocação de recursos, o sinal se manteve. Detalhe: o NetworkX tem a
+ponderação de Newman (2001), que usa 1/(grau − 1), e não a de Zhou. Para
+conferir a nossa, passamos a fórmula de Zhou para a função genérica da
+biblioteca, e a diferença ficou abaixo de 10⁻⁹. Outras ponderações, como a
+de Jaccard, não foram testadas.</p></div></section>
+
+<h3>Algoritmos e métricas</h3>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que o Louvain, e não o Leiden ou outro método mais recente?"</strong></h4><div class="faq-answer"><p>
+O Louvain é a referência da literatura para otimizar a modularidade
+(Blondel <em>et al.</em>, 2008): é rápido, tem biblioteca confiável e
+contrasta bem com o Girvan–Newman, o clássico que divide. Conhecemos os
+limites dele, e eles estão nas referências: o limite de resolução, que
+pode juntar grupos pequenos (Fortunato; Barthélemy, 2007), e comunidades
+que podem sair mal conectadas, o que o Leiden corrige (Traag; Waltman; van
+Eck, 2019). Nas turmas que testamos, o <em>Q</em> do Louvain foi estável entre
+sementes. O Leiden é um passo natural de continuação.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Se eu rodar tudo de novo amanhã, sai o mesmo número?"</strong></h4><div class="faq-answer"><p>
+Sai. Todo passo com sorteio tem semente fixa, gravada junto com o
+resultado (ADR-0011). As bases de teste são regeneradas idênticas, byte a
+byte, e o download da OULAD é conferido pelo SHA-256. Só o tempo, em
+milissegundos, muda. A ressalva: trocar a semente pode mudar o resultado.
+Na turma DDD 2014J, o número de comunidades oscila entre 3 e 4 conforme a
+semente, com o mesmo <em>Q</em>. Por isso os testes usam faixas, e os valores
+esperados do exemplo dos seis alunos foram calculados no papel, não
+copiados da biblioteca.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Afinal, o Girvan–Newman é 300, 550 ou 1.453 vezes mais lento?"</strong></h4><div class="faq-answer"><p>
+Todos esses números estão certos: a razão depende do tamanho da rede. A
+cada remoção, o Girvan–Newman recalcula a intermediação de todas as
+arestas, ao custo de O(<em>nm</em>) cada vez (Brandes, 2001); com <em>m</em>
+remoções, o total chega a O(<em>m</em>²<em>n</em>). O Louvain é quase linear. Por
+isso a diferença cresce com a rede. Na turma da demonstração (43 alunos,
+337 arestas), são 0,57 s contra cerca de 2 ms, ou seja, umas 300 vezes (as
+550 vezes saíram de uma medição anterior, com o Louvain em 1 ms). Na
+<code>synthetic_v1</code> (98 alunos, 1.971 arestas), 34,4 s contra 0,024 s,
+1.453 vezes. Na OULAD inteira, ele não termina: tem limite de tempo e
+devolve a melhor divisão que encontrou até ali. O laboratório só roda o
+Girvan–Newman em redes de até 1.500 arestas.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que a intermediação ignora o peso das ligações?"</strong></h4><div class="faq-answer"><p>
+Porque, no cálculo de caminho mínimo, o peso é distância, e o nosso peso é
+afinidade: usá-lo direto inverteria o sentido. Testamos converter com
+1/peso. Nas 22 disciplinas da OULAD, 13 ficaram com intermediação zero, e
+o ranking passou a medir o tamanho do módulo, que o grau já mede. Por isso
+a intermediação principal conta saltos. O peso não é jogado fora: entra no
+grau ponderado e no autovetor. A exceção é a projeção do ambiente virtual,
+em que todo par de alunos é vizinho e a intermediação em saltos dá zero
+para todos. Ali usamos 1/peso, estimado com 200 pivôs sorteados (Brandes;
+Pich, 2007), e a tabela informa que o valor é uma estimativa.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que implementar o autovetor à mão, e o que é esse <em>A</em> + <em>I</em>?"</strong></h4><div class="faq-answer"><p>
+O autovetor é uma das três partes que fizemos à mão, junto com a projeção
+e a modularidade, para mostrar que entendemos o cálculo, e cada uma é
+conferida com o NetworkX. Usamos o método da potência: começa com todos os
+vértices iguais e multiplica pela matriz até estabilizar. Em grafos com
+estrutura bipartida, se λ é autovalor, −λ também é, e a iteração fica
+oscilando entre dois vetores. Somar a identidade desloca os autovalores em
+uma unidade sem mudar os autovetores, e a iteração converge. No exemplo dos
+seis alunos, o resultado bate com a fórmula fechada com erro abaixo de 10⁻⁸;
+na rede do ambiente virtual, convergiu em 7 iterações.</p></div></section>
+
+<h3>Resultados e limites</h3>
+<section class="faq-card"><h4 class="faq-question"><strong>"As disciplinas de maior intermediação não reprovam mais. Então a métrica falhou?"</strong></h4><div class="faq-answer"><p>
+Não. A intermediação mede a posição da disciplina no currículo, não a
+dificuldade. Nas cinco de maior intermediação da OULAD, a reprovação ou
+desistência foi de 38,8%, praticamente a da base (37,6%). O achado é este:
+um gargalo estrutural não é uma disciplina difícil, e a centralidade não é
+a reprovação disfarçada. As métricas também discordam entre si: nenhuma
+disciplina está entre as cinco primeiras nas três, e a correlação entre
+intermediação e autovetor é de só 0,21. Onde o sinal aparece com força é
+no comportamento dos alunos no ambiente virtual, não na matrícula.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Um recurso acessado por mil alunos gera meio milhão de ligações. Como o sistema aguenta?"</strong></h4><div class="faq-answer"><p>
+A nossa projeção percorre só os pares que de fato têm algo em comum, sem
+montar a matriz inteira. Numa turma real com quase 1,45 milhão de ligações,
+ela levou 5,2 s, contra 9,5 s do NetworkX na ponderação simples e 22,5 s na
+alocação de recursos, com o mesmo resultado. Onde não cabe, como a
+projeção de alunos da OULAD inteira pela matrícula (dezenas de milhões de
+pares), usamos reduções declaradas: recortar por turma (a preferida),
+cortar as ligações fracas, sortear uma amostra com semente ou ficar com o
+núcleo da rede. Cada redução fica gravada no resultado. Na tela, a API
+manda no máximo 5.000 ligações, as mais fortes de cada aluno, e a
+interface avisa quando fez esse corte.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"A nota mínima de 40 na OULAD não deixa de fora justamente quem reprova?"</strong></h4><div class="faq-answer"><p>
+Deixa, e isso está nas limitações. O 40 é a nota de aprovação da própria
+Open University. No grafo por matrícula, 3.674 alunos sem nenhuma nota
+acima de 40 ficaram de fora, e são os que mais reprovam. A taxa absoluta
+sai subestimada, mas a comparação entre as disciplinas críticas e a base
+continua válida, porque as duas são medidas sobre a mesma população. O
+resultado de 89% contra 10% não depende desse corte: no ambiente virtual,
+a aresta é o acesso ao recurso, sem nota. Um grafo por matrícula sem
+limiar de nota é uma melhoria já anotada. (Na turma fictícia o limiar é
+50, e na <code>synthetic_v1</code>, 60: é um parâmetro de cada base.)</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Como vocês garantem que o desfecho não vazou para dentro do grafo?"</strong></h4><div class="faq-answer"><p>
+Pela separação física dos arquivos, conferida por teste. O desfecho fica
+num arquivo à parte (<code>outcomes.csv</code>). O arquivo de vértices tem
+exatamente três colunas (<code>id</code>, <code>kind</code>, <code>label</code>), e só
+módulos chamados <code>evaluate.py</code> podem ler o desfecho; um teste
+automatizado quebra a CI se outro módulo tentar (ADR-0008). O sistema
+prevê um critério de aresta que usa a aprovação (<code>final_result_pass</code>),
+declarado como definição do grafo, mas nenhuma configuração dos resultados
+o usa. A nota pode entrar como critério de aresta; o desfecho final
+(aprovado, reprovado, desistente), nunca.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que os pesos 0,35, 0,35 e 0,30 e os cortes 0,25 e 0,50? Eles não deveriam ser calibrados com os dados?"</strong></h4><div class="faq-answer"><p>
+Calibrar com o desfecho seria justamente treinar um modelo com rótulos,
+que é o que o trabalho deixou de fora. Os pesos foram fixados antes de
+olhar o desfecho: praticamente iguais para os três sinais, com um pouco
+mais para carga e notas. É uma escolha de projeto, escrita e visível na
+tela junto com o motivo de cada sinal. A consequência é que o indicador é
+descritivo e não é ótimo. Ele aponta onde olhar, e a decisão é da
+coordenação. Testar o quanto o resultado muda com outros pesos seria uma
+análise de sensibilidade natural.</p></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Louvain, Girvan–Newman e centralidade já existem. Qual é a contribuição de vocês?"</strong></h4><div class="faq-answer"><p>
+A contribuição não está em criar um algoritmo novo. Está em cinco pontos:</p><ul>
+<li>o caminho completo, do dado educacional à explicação, com cada etapa
+conferível: a projeção, a modularidade e o autovetor foram feitos à mão e
+conferidos com o NetworkX;</li>
+<li>a validação honesta contra o acaso, que mostrou quando não há grupo (a
+matrícula) e quando há (o ambiente virtual);</li>
+<li>um achado de método: a ponderação decide se o sinal aparece;</li>
+<li>a constatação de que um gargalo do currículo não é uma disciplina que
+reprova mais;</li>
+<li>um laboratório que mostra o algoritmo trabalhando, passo a passo, numa
+linguagem que um coordenador consegue ler.</li>
+</ul></div></section>
+<section class="faq-card"><h4 class="faq-question"><strong>"Por que Python e NetworkX, e não um banco de grafos ou uma biblioteca mais rápida?"</strong></h4><div class="faq-answer"><p>
+O NetworkX é a referência acadêmica (Hagberg; Schult; Swart, 2008), tem
+código legível e permitiu conferir as nossas implementações contra a dele.
+Um banco de grafos guarda e consulta dados; o nosso problema era a análise,
+e os algoritmos seriam os mesmos. O gargalo foi a complexidade do
+Girvan–Newman, não a linguagem: uma biblioteca mais rápida empurraria o
+limite, mas não mudaria o O(<em>m</em>²<em>n</em>). E cada turma cabe na memória de
+um computador comum.</p></div></section>
+<hr />
+<h2>Tempo estimado</h2>
+<p>Fala contada a 120 palavras por minuto; somam-se ≈ 2 s por clique e, na
+demonstração, os cliques e as esperas do sistema.</p>
+<table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Fala</th>
+<th>Com cliques e esperas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Capa</td>
+<td>≈ 75 palavras</td>
+<td>≈ 40 s</td>
+</tr>
+<tr>
+<td>2 · Introdução</td>
+<td>≈ 170 palavras</td>
+<td>≈ 1 min 40 s</td>
+</tr>
+<tr>
+<td>3 · Uma disciplina, uma ligação</td>
+<td>≈ 230 palavras</td>
+<td>≈ 2 min 5 s</td>
+</tr>
+<tr>
+<td>4 · Os grupos</td>
+<td>≈ 135 palavras</td>
+<td>≈ 1 min 15 s</td>
+</tr>
+<tr>
+<td>5 · Modularidade e Louvain</td>
+<td>≈ 160 palavras</td>
+<td>≈ 1 min 30 s</td>
+</tr>
+<tr>
+<td>6 · Centralidade</td>
+<td>≈ 155 palavras</td>
+<td>≈ 1 min 25 s</td>
+</tr>
+<tr>
+<td>7 · Demonstração</td>
+<td>≈ 605 palavras</td>
+<td>≈ 6 min 20 s</td>
+</tr>
+<tr>
+<td>8 · Turma fictícia</td>
+<td>≈ 180 palavras</td>
+<td>≈ 1 min 35 s</td>
+</tr>
+<tr>
+<td>9 · Open University</td>
+<td>≈ 100 palavras</td>
+<td>≈ 55 s</td>
+</tr>
+<tr>
+<td>10 · O desfecho</td>
+<td>≈ 120 palavras</td>
+<td>≈ 1 min 5 s</td>
+</tr>
+<tr>
+<td>11 · Conclusão</td>
+<td>≈ 125 palavras</td>
+<td>≈ 1 min 5 s</td>
+</tr>
+<tr>
+<td>12 · Referências e encerramento</td>
+<td>≈ 40 palavras</td>
+<td>≈ 25 s</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>≈ 2.095 palavras</strong></td>
+<td><strong>≈ 20 min</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Na demonstração, ≈ 1 min 20 s são cliques e esperas: pular o tour, a
+animação das etapas, passar o mouse nos grupos e abrir os filtros.</p>
+<p><strong>Ensaie com cronômetro.</strong> Os pontos de controle estão no
+<a href="#doc-roteiro"><code>ROTEIRO.md</code></a>. Se no ensaio passar de 20 minutos, corte
+nesta ordem: (1) na demonstração, a Olívia (≈ 35 s); no Hugo, diga só
+"tem nota 58"; (2) na demonstração, a parada no grupo de Dados (≈ 15 s);
+(3) no slide 6, a frase sobre os gargalos do currículo (≈ 5 s).</p></article>
+      </section>
+      <div class="footer-note">EDUGRAPH · Material de apoio à defesa de TCC · Conteúdo preservado dos arquivos ROTEIRO.md e ENREDO.md</div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const docs = {
+    roteiro: {
+      title: "Roteiro da defesa",
+      crumb: "ROTEIRO DA DEFESA",
+      subtitle: "Versão de bolso · tempos, deixas e ações",
+      badge: "☷"
+    },
+    enredo: {
+      title: "Enredo da apresentação",
+      crumb: "ENREDO DA APRESENTAÇÃO",
+      subtitle: "Texto completo · falas, demonstração e perguntas",
+      badge: "✎"
+    }
+  };
+  let currentDoc = "roteiro";
+  let navItems = [];
+  let activeIndex = 0;
+  let observer = null;
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+  function slug(text) {
+    return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"-").slice(0,65) || "secao";
+  }
+  function notify(message) {
+    const toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(() => toast.classList.remove("show"), 1900);
+  }
+  function buildToc() {
+    const article = $("#doc-" + currentDoc);
+    const headings = $$("h2,h3", article);
+    const toc = $("#toc");
+    toc.innerHTML = "";
+    navItems = [];
+    headings.forEach((heading, i) => {
+      const id = slug(heading.textContent) + "-" + i;
+      heading.id = id;
+      const link = document.createElement("a");
+      link.className = "toc-link " + (heading.tagName === "H3" ? "level-3" : "level-2");
+      link.href = "#" + id;
+      const dot = document.createElement("span");
+      dot.className = "toc-dot";
+      const label = document.createElement("span");
+      label.textContent = heading.textContent.replace(/\s+/g," ").trim();
+      link.append(dot,label);
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        heading.scrollIntoView({behavior:"smooth",block:"start"});
+        setActive(i);
+      });
+      toc.appendChild(link);
+      navItems.push({heading,link});
+    });
+    $("#tocCount").textContent = String(headings.length).padStart(2,"0");
+    if (observer) observer.disconnect();
+    observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+      if (visible.length) {
+        const idx = navItems.findIndex(item => item.heading === visible[0].target);
+        if (idx >= 0) setActive(idx);
+      }
+    }, {rootMargin:"-105px 0px -72% 0px",threshold:0});
+    headings.forEach(h => observer.observe(h));
+    activeIndex = 0;
+    setActive(0);
+  }
+  function setActive(index) {
+    if (!navItems.length) return;
+    activeIndex = Math.max(0,Math.min(index,navItems.length-1));
+    navItems.forEach((item,i)=>item.link.classList.toggle("active",i===activeIndex));
+    $("#sectionLabel").textContent = `${activeIndex+1} / ${navItems.length} seções`;
+  }
+  function switchDoc(which) {
+    if (!docs[which]) return;
+    currentDoc = which;
+    $$(".doc-switch").forEach(btn=>btn.classList.toggle("active",btn.dataset.doc===which));
+    $("#doc-roteiro").classList.toggle("doc-hidden",which!=="roteiro");
+    $("#doc-enredo").classList.toggle("doc-hidden",which!=="enredo");
+    $("#docTitle").textContent = docs[which].title;
+    $("#docSubtitle").textContent = docs[which].subtitle;
+    $("#docBadge").textContent = docs[which].badge;
+    $("#crumbDoc").textContent = docs[which].crumb;
+    $("#searchInput").value = "";
+    clearHighlights();
+    $("#searchCount").textContent = "";
+    buildToc();
+    window.scrollTo({top:0,behavior:"smooth"});
+    updateProgress();
+  }
+  function clearHighlights() {
+    const article = $("#doc-"+currentDoc);
+    $$("mark.search-hit",article).forEach(mark=>{
+      mark.replaceWith(document.createTextNode(mark.textContent));
+    });
+    article.normalize();
+  }
+  function searchText(query) {
+    clearHighlights();
+    const count = $("#searchCount");
+    if (!query.trim()) { count.textContent=""; return; }
+    const article = $("#doc-"+currentDoc);
+    const walker = document.createTreeWalker(article,NodeFilter.SHOW_TEXT,{
+      acceptNode(node) {
+        if (!node.nodeValue.trim() || node.parentElement.closest("script,style,mark,button,summary")) return NodeFilter.FILTER_REJECT;
+        return node.nodeValue.toLowerCase().includes(query.toLowerCase()) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes=[];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    let matches=0, first=null;
+    nodes.forEach(node=>{
+      const value=node.nodeValue;
+      const lower=value.toLowerCase();
+      const idx=lower.indexOf(query.toLowerCase());
+      if(idx<0)return;
+      const frag=document.createDocumentFragment();
+      let cursor=0;
+      while(true){
+        const at=lower.indexOf(query.toLowerCase(),cursor);
+        if(at<0){frag.append(document.createTextNode(value.slice(cursor)));break;}
+        frag.append(document.createTextNode(value.slice(cursor,at)));
+        const mark=document.createElement("mark");
+        mark.className="search-hit";
+        mark.textContent=value.slice(at,at+query.length);
+        frag.append(mark);
+        if(!first)first=mark;
+        matches++;
+        cursor=at+query.length;
+      }
+      node.parentNode.replaceChild(frag,node);
+    });
+    count.textContent = matches ? `${matches} achado(s)` : "0";
+    if(first) first.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function updateProgress() {
+    const doc = $("#doc-"+currentDoc);
+    const rect = doc.getBoundingClientRect();
+    const total = doc.scrollHeight;
+    const viewport = window.innerHeight;
+    const travelled = Math.max(0,Math.min(total, -rect.top + 120));
+    const max = Math.max(1,total-viewport+120);
+    $("#progressFill").style.width = Math.min(100,(travelled/max)*100)+"%";
+  }
+  function navigate(delta) {
+    if (!navItems.length) return;
+    const target=Math.max(0,Math.min(navItems.length-1,activeIndex+delta));
+    navItems[target].heading.scrollIntoView({behavior:"smooth",block:"start"});
+    setActive(target);
+  }
+
+  // Torna as tarefas do checklist clicáveis durante a preparação.
+  $$(".task-list-item-checkbox").forEach(box => { box.disabled=false; });
+  $$(".doc-switch").forEach(btn=>btn.addEventListener("click",()=>switchDoc(btn.dataset.doc)));
+  $$('a[href="#doc-enredo"],a[href="#doc-roteiro"]').forEach(link=>{
+    link.addEventListener("click",e=>{e.preventDefault();switchDoc(link.getAttribute("href")==="#doc-enredo"?"enredo":"roteiro");});
+  });
+  $("#searchInput").addEventListener("input",e=>searchText(e.target.value));
+  $("#fontBtn").addEventListener("click",()=>{
+    document.body.classList.toggle("large-text");
+    notify(document.body.classList.contains("large-text")?"Texto ampliado":"Tamanho de texto padrão");
+  });
+  $("#focusBtn").addEventListener("click",()=>{
+    document.body.classList.toggle("focus-mode");
+    notify(document.body.classList.contains("focus-mode")?"Modo foco ativado":"Modo foco desativado");
+  });
+  $("#printBtn").addEventListener("click",()=>window.print());
+  $("#prevBtn").addEventListener("click",()=>navigate(-1));
+  $("#nextBtn").addEventListener("click",()=>navigate(1));
+  window.addEventListener("scroll",updateProgress,{passive:true});
+  window.addEventListener("resize",updateProgress);
+  window.addEventListener("keydown",e=>{
+    if(e.key==="/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
+      e.preventDefault();$("#searchInput").focus();
+    }
+    if(e.key==="Escape" && document.activeElement===$("#searchInput")){
+      $("#searchInput").value="";searchText("");$("#searchInput").blur();
+    }
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="1"){e.preventDefault();switchDoc("roteiro");}
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="2"){e.preventDefault();switchDoc("enredo");}
+  });
+  buildToc();
+  updateProgress();
+})();
+</script>
+
+<aside id="rehearsal" aria-label="Cronômetro de ensaio" data-tone="normal">
+  <div class="r-head">
+    <span class="r-symbol"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6M12 2v4M19 5l2 2"/></svg></span>
+    <div class="r-name"><strong>Modo ensaio</strong><small id="r-head-status">Cronômetro · Pronto</small></div>
+    <div class="r-mini"><span class="r-mini-time" id="r-mini-time">00:00</span><button class="r-icon-btn" id="r-mini-start" aria-label="Iniciar cronômetro" title="Iniciar ou pausar">▶</button></div>
+    <button class="r-icon-btn" id="r-collapse" aria-label="Minimizar cronômetro" aria-expanded="true" title="Minimizar ou expandir">−</button>
+  </div>
+  <div class="r-body" id="r-body">
+    <div class="r-clock-row">
+      <div><div class="r-kicker" id="r-phase">Apresentação · 20 min</div><div class="r-clock" id="r-clock" aria-label="Tempo decorrido">00<span class="r-seconds">:00</span></div></div>
+      <div class="r-remaining"><div class="r-kicker" id="r-remaining-label">Restam</div><strong id="r-remaining">20:00</strong><small id="r-limit-label">limite da defesa</small></div>
+    </div>
+    <div class="r-track" role="progressbar" aria-label="Tempo utilizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="r-fill" id="r-fill"></div><span class="r-tick" id="r-tick" title="Ponto de controle: 11:45"></span></div>
+    <div class="r-track-label"><span>00:00</span><span id="r-mid-label">11:45 · Controle</span><span id="r-end-label">20:00</span></div>
+    <div class="r-alert" id="r-alert" role="status">Inicie quando começar a falar.</div>
+    <div class="r-controls">
+      <button class="r-start" id="r-start">▶ <span>Iniciar</span></button>
+      <button id="r-reset" title="Zerar o ensaio">↻ Zerar</button>
+      <button id="r-stop" title="Finalizar etapa e manter os tempos">■ Finalizar</button>
+    </div>
+    <div class="r-slide" id="r-slide">
+      <div class="r-slide-line"><div><div class="r-kicker" id="r-slide-index">Slide 01 / 12</div><strong id="r-slide-title">Capa</strong><small id="r-slide-elapsed">Neste slide: 00:00</small></div><div class="r-slide-target"><div class="r-kicker">Terminar até</div><strong id="r-target">00:40</strong><small id="r-slide-delta">Meta do roteiro</small></div></div>
+      <div class="r-segments" id="r-segments" aria-hidden="true"></div>
+      <div class="r-slide-actions"><button id="r-go">Ir ao slide</button><button class="r-next" id="r-next">Concluir slide →</button></div>
+    </div>
+    <div class="r-bottom"><button id="r-phase-btn">Modo perguntas · 10 min</button><button id="r-log-btn" aria-expanded="false">Ver tempos</button></div>
+    <div class="r-log" id="r-log" hidden></div>
+    <div class="r-bottom"><span>Alt + Shift + P · iniciar / pausar</span><span>Alt + Shift + N · concluir slide</span></div>
+  </div>
+</aside>
+
+<script>
+(() => {
+ const $ = id => document.getElementById(id), root=$('rehearsal');
+ const targets=[40,140,265,340,430,515,895,990,1045,1110,1175,1200];
+ const titles=['Capa','Introdução','Uma disciplina, uma ligação','Os grupos e o lugar de cada aluno','Modularidade e Louvain','Centralidade','O EduGraph ao vivo','Turma fictícia','Open University','O desfecho que o grafo nunca viu','Conclusão','Referências e encerramento'];
+ const key='edugraph-rehearsal-v1';
+ const fresh=()=>({phase:'talk',ms:0,since:null,finished:false,slide:0,laps:[],talkTotal:null,compact:innerWidth<760});
+ let st=fresh();
+ try { const saved=JSON.parse(localStorage.getItem(key)||'null'); if(saved&&['talk','qa'].includes(saved.phase)&&Array.isArray(saved.laps)&&Number.isFinite(saved.ms)&&Number.isInteger(saved.slide)&&saved.slide>=0&&saved.slide<=12){st={...st,...saved};} }catch(e){}
+ const elapsed=()=>Math.max(0,st.ms+(st.since===null?0:Math.max(0,Date.now()-st.since)));
+ const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+ const signed=s=>(s>0?'+':s<0?'−':'')+fmt(Math.abs(s));
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+ const pause=()=>{st.ms=elapsed();st.since=null;};
+ function toggle(){if(st.finished)return;if(st.since===null){st.since=Date.now()}else{pause()}save();render();}
+ function go(){const n=Math.min(st.slide+1,12);const article=document.querySelector('.markdown-content:not(.doc-hidden)');if(!article)return;const h=[...article.querySelectorAll('h2,h3')].find(h=>new RegExp('^(?:Slide\\s+)?'+n+'\\s*·').test(h.textContent.trim()));if(h)h.scrollIntoView({behavior:'smooth',block:'start'});}
+ function finish(){pause();st.finished=true;if(st.phase==='talk')st.talkTotal=st.ms;save();render();}
+ function next(){if(st.phase!=='talk'||st.finished||st.slide>=12||(st.since===null&&st.ms===0))return;const e=elapsed();st.laps.push({slide:st.slide,at:e});st.slide++;if(st.slide===12){finish()}else{save();render();go();}}
+ function reset(){if((elapsed()>0||st.laps.length||st.talkTotal!==null)&&!confirm('Zerar o ensaio e apagar os tempos registrados?'))return;const compact=st.compact;st={...fresh(),compact};save();render();}
+ function phase(){if(st.phase==='talk'){if(!st.finished&&elapsed()>0&&!confirm('Encerrar a apresentação e começar a etapa de perguntas?'))return;pause();st.talkTotal=st.ms;st.phase='qa';st.ms=0;st.since=null;st.finished=false;}else{if((elapsed()>0||st.talkTotal!==null)&&!confirm('Começar um novo ensaio da apresentação? Os tempos anteriores serão apagados.'))return;const compact=st.compact;st={...fresh(),compact};}save();render();}
+ function text(id,v){const el=$(id);if(el.textContent!==String(v))el.textContent=v;}
+ function log(){const box=$('r-log');if(box.hidden)return;box.replaceChildren();const add=(parts,cls='')=>{const row=document.createElement('div');row.className='r-log-row';parts.forEach((p,i)=>{const span=document.createElement('span');span.textContent=p;if(i===2)span.className=cls;row.append(span)});box.append(row)};if(!st.laps.length&&st.talkTotal===null){const p=document.createElement('p');p.className='r-log-empty';p.textContent='Os tempos aparecem aqui ao concluir cada slide.';box.append(p);return;}add(['Slide','Duração','Desvio¹']);st.laps.forEach((lap,i)=>{const dur=Math.floor((lap.at-(i?st.laps[i-1].at:0))/1000),d=Math.floor(lap.at/1000)-targets[lap.slide];add([String(lap.slide+1).padStart(2,'0')+' · '+titles[lap.slide],fmt(dur),signed(d)],d>0?'late':'early')});if(st.talkTotal!==null)add(['Total da apresentação',fmt(st.talkTotal/1000),signed(Math.floor(st.talkTotal/1000)-1200)]);const p=document.createElement('p');p.className='r-log-empty';p.textContent='¹ Diferença entre o tempo acumulado e o marco do roteiro.';box.append(p);}
+ function render(){const raw=elapsed(),sec=Math.floor(raw/1000),qa=st.phase==='qa',limit=qa?600:1200,running=st.since!==null;const f=fmt(sec);const idx=f.lastIndexOf(':');const clock=$('r-clock');if(clock.textContent!==f)clock.innerHTML=f.slice(0,idx)+'<span class="r-seconds">'+f.slice(idx)+'</span>';text('r-mini-time',f);text('r-phase',qa?'Perguntas · 10 min':'Apresentação · 20 min');text('r-head-status','Cronômetro · '+(st.finished?'Finalizado':running?'Em andamento':sec?'Pausado':'Pronto'));text('r-remaining-label',sec>=limit?'Tempo excedido':'Restam');text('r-remaining',fmt(Math.abs(limit-sec)));text('r-limit-label',qa?'perguntas da banca':'limite da defesa');text('r-end-label',fmt(limit));text('r-mid-label',qa?'':'11:45 · Controle');$('r-tick').hidden=qa;const pc=Math.min(100,raw/(limit*1000)*100);$('r-fill').style.width=pc+'%';$('r-fill').parentNode.setAttribute('aria-valuenow',Math.floor(pc));let tone='normal',msg='';if(sec>=limit){tone='late';msg='Limite de '+fmt(limit)+' atingido. '+(st.finished?'Etapa finalizada.':'O cronômetro continua contando.');}else if(!qa&&sec>=705&&st.slide<=6&&!st.finished){tone='warn';msg='11:45 atingido · se estiver no painel de resultado, pule a Olívia.';}else if(sec>=limit-60){tone='warn';msg='Último minuto. Prepare o encerramento.';}else if(st.finished){msg=qa?'Perguntas finalizadas.':'Apresentação finalizada. Confira os tempos ou inicie as perguntas.';}else if(running){msg='Ensaio em andamento · mantenha seu ritmo.';}else{msg=raw?'Cronômetro pausado. Retome quando quiser.':qa?'Inicie quando a banca começar as perguntas.':'Inicie quando começar a falar.';}root.dataset.tone=tone;if($('r-alert').textContent!==msg)text('r-alert',msg);$('r-alert').dataset.tone=tone;
+ const action=running?'❚❚ Pausar':raw?'▶ Retomar':'▶ Iniciar';text('r-start',action);$('r-start').disabled=st.finished; $('r-mini-start').disabled=st.finished;text('r-mini-start',running?'❚❚':'▶');$('r-mini-start').setAttribute('aria-label',running?'Pausar cronômetro':'Iniciar ou retomar cronômetro');$('r-stop').disabled=st.finished||(!running&&!raw);$('r-slide').hidden=qa;text('r-phase-btn',qa?'Novo ensaio da apresentação':'Modo perguntas · 10 min');const i=Math.min(st.slide,11);text('r-slide-index',st.slide===12?'12 slides concluídos':'Slide '+String(i+1).padStart(2,'0')+' / 12');text('r-slide-title',st.slide===12?'Apresentação concluída':titles[i]);text('r-target',fmt(targets[i]));const prev=st.laps.length?st.laps[st.laps.length-1].at:0;text('r-slide-elapsed',st.slide===12?'Tempo total: '+fmt(sec):'Neste slide: '+fmt(Math.max(0,(raw-prev)/1000)));text('r-slide-delta',st.slide===12?'Meta do roteiro':sec>targets[i]?fmt(sec-targets[i])+' acima':fmt(targets[i]-sec)+' até o marco');$('r-next').disabled=st.finished||(!running&&!raw)||st.slide===12;text('r-next',i===11?'Concluir apresentação ✓':'Concluir slide →');[...$('r-segments').children].forEach((e,j)=>{e.className='r-segment'+(j<st.slide?' done':j===st.slide?' current':'')});root.classList.toggle('r-compact',st.compact);$('r-collapse').setAttribute('aria-expanded',!st.compact);$('r-collapse').setAttribute('aria-label',st.compact?'Expandir cronômetro':'Minimizar cronômetro');text('r-collapse',st.compact?'+':'−');}
+ for(let i=0;i<12;i++){const e=document.createElement('span');e.className='r-segment';$('r-segments').append(e)}
+ const update=()=>{render();log()};
+ $('r-start').onclick=()=>{toggle();log()};$('r-mini-start').onclick=$('r-start').onclick;$('r-reset').onclick=()=>{reset();log()};$('r-stop').onclick=()=>{finish();log()};$('r-next').onclick=()=>{next();log()};$('r-go').onclick=go;$('r-phase-btn').onclick=()=>{phase();log()};$('r-collapse').onclick=()=>{st.compact=!st.compact;save();render()};$('r-log-btn').onclick=()=>{const el=$('r-log');el.hidden=!el.hidden;$('r-log-btn').setAttribute('aria-expanded',!el.hidden);text('r-log-btn',el.hidden?'Ver tempos':'Ocultar tempos');log()};
+ window.addEventListener('keydown',e=>{if(!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const k=e.code;if(k==='KeyP'){e.preventDefault();toggle()}if(k==='KeyN'){e.preventDefault();next();log()}});
+ document.addEventListener('visibilitychange',render);window.addEventListener('pageshow',render);setInterval(render,200);update();
+})();
+</script>
+
+</body>
+</html>

@@ -129,6 +129,7 @@ apresentacao/
 ├─ ROTEIRO.md          o roteiro falado, slide a slide (gerado)
 ├─ NARRATIVA.md        como contamos o trabalho (fonte das ideias e dos números)
 ├─ ENREDO.md           o texto falado no dia (fonte das notas)
+├─ edugraph-defesa.html  o enredo e o roteiro numa página só, com cronômetro de ensaio (autocontida; escrita à mão a partir do ENREDO.md e do ROTEIRO.md)
 ├─ PLANO-AJUSTE.md     o plano do ajuste "contexto primeiro" e o que foi aplicado
 ├─ VERIFICACAO.md      o que foi testado e o que não foi
 └─ ferramentas/capturar.cjs   regrava as capturas (opcional, Playwright)
