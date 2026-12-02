@@ -34,13 +34,14 @@
 > termina dando o nome técnico do que se viu. Nos resultados, a
 > demonstração ao vivo é onde entram as partes técnicas do sistema.
 >
-> **Tempo:** a fala soma ≈ 2.100 palavras. Contada a **120 palavras por
-> minuto**, um ritmo bem calmo, dá ≈ 17 min; com os cliques e as esperas
-> da demonstração, **≈ 20 min**. No ritmo normal de fala, 130 a 140
-> palavras por minuto, fica perto de **18 min**. Para não depender disso,
-> o roteiro tem um ponto de controle na demonstração: se o relógio passar
-> de 11:45 ao chegar no painel de resultado, pule a Olívia (≈ 35 s). A
-> conta por slide está no fim.
+> **Tempo:** a fala soma ≈ 2.250 palavras. Contada a **120 palavras por
+> minuto**, um ritmo bem calmo, dá ≈ 18 min 30 s; com os cliques e as
+> esperas da demonstração, **≈ 21 min**. No ritmo normal de fala, 130 a
+> 140 palavras por minuto, fica perto de **19 min**. Para não depender
+> disso, o roteiro tem um ponto de controle na demonstração: se o relógio
+> passar de 13:00 ao chegar no painel de resultado, pule a Olívia
+> (≈ 35 s). Para voltar aos 20 min mesmo no ritmo calmo, há ≈ 70 s de
+> cortes, em ordem, no fim. A conta por slide está no fim.
 >
 > **Como ler:**
 > - **Na tela** diz o que o slide precisa mostrar para a fala fazer
@@ -81,7 +82,7 @@ deixa cada um com 5 a 7 minutos e com começo, meio e fim próprios:
 | Bloco | Slides | Tempo |
 |---|---|---|
 | **Primeira voz:** o problema, a ideia e os grupos | 1 a 5 | ≈ 7 min 10 s |
-| **Segunda voz:** a centralidade e o sistema (quem pilota o computador) | 6 e 7 | ≈ 7 min 45 s |
+| **Segunda voz:** a centralidade e o sistema (quem pilota o computador) | 6 e 7 | ≈ 8 min 55 s |
 | **Terceira voz:** os resultados e o fecho | 8 a 12 e encerramento | ≈ 5 min 5 s |
 
 A troca de voz é um bom lugar para respirar: quem entra repete a última
@@ -220,25 +221,40 @@ mais lento.
 ## Slide 6 · Fundamentação: centralidade · ≈ 1 min 25 s
 
 **Na tela:** a tabela dos seis alunos com grau, intermediação e
-autovetor (Carla 1,00 · 0,60 · 0,56); as três perguntas; os papéis
-(Freeman, 1977; Bonacich, 1987).
+autovetor (Carla 1,00 · 0,60 · 0,56); o grafo com a Carla marcada como
+ponte e o Felipe como periférico; o quadro dos papéis, com a linha das
+disciplinas (Freeman, 1977; Bonacich, 1987).
 
 Agora falta o lugar de cada aluno. Para isso servem as métricas de
-centralidade. Cada uma responde de um jeito a mesma pergunta: quem é
-importante nessa rede?
+centralidade: cada uma mede uma coisa, e todas respondem à mesma
+pergunta, quem é importante nessa rede?
 
-▸ O grau é com quantos colegas o aluno está ligado. A Carla, com os
-outros cinco. ▸ A intermediação, de Freeman, olha por onde os caminhos
-passam. Todo caminho até o Diego e a Elisa passa pela Carla: ela é o
-gargalo. ▸ E o autovetor, de Bonacich, valoriza quem está ligado a gente
-bem ligada. Por isso Ana, Bruno e Carla quase empatam: são o bloco mais
-denso.
+▸ O grau mede com quantos colegas o aluno está ligado. Vai de 0 a 1, e
+quanto mais perto de 1, mais ligações. A Carla tem 1,00: está ligada
+aos outros cinco.
 
-▸ Juntando o quanto o aluno se liga dentro do grupo e o quanto se
-espalha para fora, o sistema dá um papel para cada um. Referência é quem
-é muito ligado dentro do grupo. Ponte liga grupos diferentes. Periférico
-tem poucas ligações. Aqui, a Carla é ponte e o Felipe, periférico. E,
-nas disciplinas, a intermediação mostra os gargalos do currículo.
+▸ A intermediação, de Freeman, mede o quanto o aluno está no meio do
+caminho entre os outros. Também vai de 0 a 1, e quanto mais perto de 1,
+mais caminhos passam por ele. A Carla tem 0,60: o caminho mais curto de
+seis dos dez pares de outros alunos passa por ela. Ela é o gargalo.
+
+▸ O autovetor, de Bonacich, mede a importância pela companhia: vale mais
+quem está ligado a gente que também é bem ligada. Ele não tem teto;
+quanto maior, mais bem ligados são os colegas do aluno. Por isso Ana,
+Bruno e Carla quase empatam: são o bloco mais denso.
+
+▸ Agora, para cada aluno, o sistema faz duas perguntas sobre os grupos:
+ele se destaca dentro do próprio grupo? Ele se liga a outros grupos? Se
+destaca e quase não liga para fora, é a referência; se também liga para
+fora, é o conector. Quem não se destaca, mas liga grupos diferentes, é a
+ponte, como a Carla, do grupo de ADS, ligada ao Diego e à Elisa. E quem
+não faz nenhuma das duas coisas é o periférico: poucas ligações, só
+dentro do grupo, como o Felipe.
+
+A mesma conta serve para as disciplinas: duas ficam ligadas quando têm
+alunos em comum. A de intermediação alta faz o papel da Carla: liga
+partes do curso que, sem ela, ficariam pouco ligadas. É o gargalo do
+currículo.
 
 ---
 
@@ -550,6 +566,17 @@ A comunidade dá o contexto que a nota não dá, mostra o isolamento, que
 costuma vir antes da desistência, e permite agir no grupo inteiro.
 *[Apoio: `por-que-comunidade`.]*
 
+**"Como o sistema decide quem é referência, ponte ou periférico?"**
+Com duas contas por aluno, sem sorteio e sem modelo. A primeira compara
+a força das ligações dele dentro do próprio grupo com a média do grupo,
+em desvios-padrão: um desvio acima ou mais, ele "se destaca". A segunda
+mede quanto das ligações vai para outros grupos: zero se todas ficam no
+grupo. Ele "liga para fora" quando passa de 0,30 e fica acima da média
+do grupo por um desvio ou 0,05, o que for maior. Destaque sem ligar para
+fora é referência; com ligação para fora, conector; sem destaque e
+ligando para fora, ponte; sem nenhum dos dois, periférico. *[Apoio:
+`node_roles`, em `lab/insight.py`.]*
+
 **"Não é injusto marcar um aluno como risco?"**
 Por isso a palavra na tela é "atenção", e por isso o motivo vem escrito.
 É um convite para conversar, não um rótulo.
@@ -604,14 +631,14 @@ demonstração, os cliques e as esperas do sistema.
 | 3 · Uma disciplina, uma ligação | ≈ 230 palavras | ≈ 2 min 5 s |
 | 4 · Os grupos | ≈ 135 palavras | ≈ 1 min 15 s |
 | 5 · Modularidade e Louvain | ≈ 160 palavras | ≈ 1 min 30 s |
-| 6 · Centralidade | ≈ 155 palavras | ≈ 1 min 25 s |
+| 6 · Centralidade | ≈ 295 palavras | ≈ 2 min 35 s |
 | 7 · Demonstração | ≈ 605 palavras | ≈ 6 min 20 s |
 | 8 · Turma fictícia | ≈ 180 palavras | ≈ 1 min 35 s |
 | 9 · Open University | ≈ 100 palavras | ≈ 55 s |
 | 10 · O desfecho | ≈ 120 palavras | ≈ 1 min 5 s |
 | 11 · Conclusão | ≈ 125 palavras | ≈ 1 min 5 s |
 | 12 · Referências e encerramento | ≈ 40 palavras | ≈ 25 s |
-| **Total** | **≈ 2.095 palavras** | **≈ 20 min** |
+| **Total** | **≈ 2.235 palavras** | **≈ 21 min 10 s** |
 
 Na demonstração, ≈ 1 min 20 s são cliques e esperas: pular o tour, a
 animação das etapas, passar o mouse nos grupos e abrir os filtros.
@@ -620,4 +647,5 @@ animação das etapas, passar o mouse nos grupos e abrir os filtros.
 [`ROTEIRO.md`](ROTEIRO.md). Se no ensaio passar de 20 minutos, corte
 nesta ordem: (1) na demonstração, a Olívia (≈ 35 s); no Hugo, diga só
 "tem nota 58"; (2) na demonstração, a parada no grupo de Dados (≈ 15 s);
-(3) no slide 6, a frase sobre os gargalos do currículo (≈ 5 s).
+(3) no slide 6, o conector e o parágrafo das disciplinas (≈ 20 s). Os
+três juntos tiram ≈ 70 s.

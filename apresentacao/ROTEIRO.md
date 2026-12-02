@@ -11,10 +11,11 @@ frases que puxam o resto da fala. O texto completo está no enredo.
 > da apresentação HTML (33 slides) e apaga este.
 
 **Ritmo:** os marcos abaixo foram contados a 120 palavras por minuto,
-bem devagar, e somam ≈ 20 min. No ritmo normal, cada marco chega
-uns segundos antes. Se o relógio estiver **atrasado** num marco, use os
-cortes do fim; o ponto de controle mais importante é o **11:45** da
-demonstração.
+bem devagar, e somam ≈ 21 min. No ritmo normal, cada marco chega
+uns segundos antes (o total fica perto de 19 min). Se o relógio estiver
+**atrasado** num marco, use os cortes do fim, que tiram ≈ 70 s e levam
+de volta aos 20 min; o ponto de controle mais importante é o **13:00**
+da demonstração.
 
 ---
 
@@ -93,20 +94,28 @@ demonstração.
 
 ---
 
-## Segunda voz · a centralidade e o sistema (≈ 7 min 45 s)
+## Segunda voz · a centralidade e o sistema (≈ 8 min 55 s)
 
-### 6 · Centralidade — até 8:35
+### 6 · Centralidade — até 9:45
 
 - **Entrada:** "Falta o lugar de cada aluno."
-- **Na tela:** a tabela grau · intermediação · autovetor; os papéis.
-- **Deixas (4 cliques):** "quem é importante na rede?" ▸ grau: a Carla
-  com os cinco ▸ intermediação (Freeman): só pela Carla, o gargalo ▸
-  autovetor (Bonacich): o bloco denso ▸ papéis: **referência** (muito
-  ligado dentro do grupo), **ponte** (liga grupos), **periférico** (poucas
-  ligações); Carla ponte, Felipe periférico; nas disciplinas, os gargalos
-  do currículo.
+- **Na tela:** a tabela grau · intermediação · autovetor; o grafo com a
+  Carla (ponte) e o Felipe (periférico); o quadro dos papéis.
+- **Deixas (4 cliques):** "quem é importante na rede?" ▸ **grau** mede
+  com quantos colegas se liga, de 0 a 1; Carla 1,00, os cinco ▸
+  **intermediação** (Freeman) mede o quanto está no meio do caminho entre
+  os outros, de 0 a 1; Carla 0,60: seis dos dez pares passam por ela ▸
+  **autovetor** (Bonacich) mede a importância pela companhia, sem teto;
+  Ana, Bruno e Carla, o bloco denso ▸ **papéis**, duas perguntas: "se
+  destaca no grupo?" e "se liga a outros grupos?". Sim e não:
+  **referência**; sim e sim: **conector**; não e sim: **ponte** (Carla,
+  liga ao Diego e à Elisa); não e não: **periférico** (poucas ligações,
+  só no grupo: Felipe).
+- **Disciplinas (corte 3):** a mesma conta, com disciplinas no lugar dos
+  alunos; duas se ligam por alunos em comum; intermediação alta = liga
+  partes do curso que ficariam pouco ligadas = o gargalo do currículo.
 
-### 7 · O edugraph ao vivo — até 14:55
+### 7 · O edugraph ao vivo — até 16:05
 
 **Parte 1 · como funciona (≈ 2 min 55 s)**
 
@@ -120,7 +129,7 @@ demonstração.
 | Resultado | role até **Conferência** | "uma versão nossa poderia errar": só mostra o caminho, os números vêm da biblioteca, conferida a cada execução; os mesmos grupos, Q 0,53 |
 
 > **Ponto de controle:** ao voltar ao topo do painel, olhe o relógio. Se
-> passou de **11:45**, pule a Olívia.
+> passou de **13:00**, pule a Olívia.
 
 **Parte 2 · o que o sistema mostra (≈ 3 min 20 s)**
 
@@ -147,7 +156,7 @@ demonstração.
 
 ## Terceira voz · os resultados e o fecho (≈ 5 min 5 s)
 
-### 8 · Turma fictícia — até 16:30
+### 8 · Turma fictícia — até 17:40
 
 - **Na tela:** Tabela 4 do TCC; ao lado, *Q* 0,467 contra 0,208 ± 0,017.
 - **Deixas (3 cliques):** resposta conhecida, mede o acerto ▸ mistura
@@ -157,7 +166,7 @@ demonstração.
   100%; corta sem olhar o peso ▸ contra o acaso: 0,47 contra 0,21, quinze
   desvios; "na base real ele vai dizer o contrário".
 
-### 9 · Open University — até 17:25
+### 9 · Open University — até 18:35
 
 - **Na tela:** matrícula 0,773 contra 0,781; ambiente virtual 5 a 9× o
   acaso.
@@ -168,7 +177,7 @@ demonstração.
 - **Fora da fala:** o achado da ponderação (simples some, alocação de
   recursos mantém) fica para as perguntas.
 
-### 10 · O desfecho que o grafo nunca viu — até 18:30
+### 10 · O desfecho que o grafo nunca viu — até 19:40
 
 - **Na tela:** faixas de autovetor (89,3% · 52,6% · 18,4% · 10,5%; turma
   42,7%); pouco engajados 69%; "não é previsão".
@@ -176,7 +185,7 @@ demonstração.
   ▸ pouco engajados 69%; 197 de risco alto, 94% ▸ **não é previsão**:
   quem desiste para de acessar; aponta onde olhar.
 
-### 11 · Conclusão — até 19:35
+### 11 · Conclusão — até 20:45
 
 - **Na tela:** objetivo atendido; quatro achados; limitações e próximos
   passos.
@@ -185,7 +194,7 @@ demonstração.
   previsão, redes pequenas, Girvan–Newman não escala; próximos: dados
   brasileiros e as primeiras semanas.
 
-### 12 · Referências e encerramento — até 20:00
+### 12 · Referências e encerramento — até 21:10
 
 - **Na tela:** as 43 referências do TCC e o Inep; depois, o slide de
   perguntas.
@@ -201,7 +210,10 @@ Corte nesta ordem:
 
 1. A Olívia na demonstração (≈ 35 s). No Hugo, diga só "tem nota 58".
 2. A parada no grupo de Dados na demonstração (≈ 15 s).
-3. No slide 6, a frase sobre os gargalos do currículo (≈ 5 s).
+3. No slide 6, o conector e o parágrafo das disciplinas (≈ 20 s).
+
+Os três juntos tiram ≈ 70 s: o plano volta de ≈ 21 min 10 s para 20 min
+no ritmo calmo.
 
 ---
 
