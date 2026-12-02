@@ -32,6 +32,14 @@ export interface Quadro {
   n: number;
 }
 
+/**
+ * O quadro fecha uma etapa que tem outra depois dela? É onde a animação para,
+ * com a pausa entre etapas ligada. O resultado é o fim de tudo, não conta.
+ */
+export function fimDeEtapa(quadro: Quadro): boolean {
+  return quadro.etapa !== "resultado" && quadro.i === quadro.n - 1;
+}
+
 /** Limites de quadros por etapa: acima disso, cada quadro mostra mais de um item. */
 const MAX_QUADROS_MATRICULAS = 40;
 const MAX_QUADROS_PROJECAO = 36;

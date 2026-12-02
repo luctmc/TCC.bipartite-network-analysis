@@ -2,9 +2,10 @@
  * Contornos das comunidades — ADR-0013.
  *
  * Uma bolha translúcida envolve os nós de cada comunidade e leva o nome
- * dela. É desenhada num canvas à parte, **atrás** do canvas do
- * Cytoscape, e redesenhada a cada quadro dele: a bolha acompanha zoom,
- * arraste e animação dos nós sem que o grafo saiba que ela existe.
+ * dela. A bolha é desenhada num canvas à parte, **atrás** do canvas do
+ * Cytoscape; o nome, num segundo canvas **à frente**, para as ligações não
+ * passarem por cima dele. Os dois são redesenhados a cada quadro do grafo:
+ * acompanham zoom, arraste e animação dos nós sem que o grafo saiba deles.
  *
  * O contorno é o fecho convexo de um círculo em volta de cada nó, então
  * os cantos saem arredondados. Em grafo grande (milhares de nós) o fecho
@@ -15,6 +16,8 @@ import { useEffect, useRef } from "react";
 import type { Core } from "cytoscape";
 
 import { themeColor } from "../palette";
+import { emLinhas, posicionarNomeDeGrupo, type Caixa as CaixaDeNome } from "./rotulos";
+import { CAIXAS_DOS_GRUPOS } from "./useRotulos";
 
 export interface Casca {
   ids: string[];
@@ -65,9 +68,11 @@ function inflar(centros: Ponto[], raio: number): Ponto[] {
   return saida;
 }
 
-export function useCascas(cy: Core | null, cascas: Casca[], tema: string, ativo = true) {
+export function useCascas(cy: Core | null, cascas: Casca[], tema: string, fator = 1, ativo = true) {
   const cascasRef = useRef(cascas);
   const temaRef = useRef(tema);
+  const fatorRef = useRef(fator);
+  fatorRef.current = fator;
   const desenharRef = useRef<() => void>(() => {});
   cascasRef.current = cascas;
   temaRef.current = tema;
@@ -82,26 +87,46 @@ export function useCascas(cy: Core | null, cascas: Casca[], tema: string, ativo 
     canvas.className = "cascas-canvas";
     canvas.setAttribute("aria-hidden", "true");
     pai.insertBefore(canvas, host);
+    const nomes = document.createElement("canvas");
+    nomes.className = "cascas-nomes";
+    nomes.setAttribute("aria-hidden", "true");
+    pai.appendChild(nomes);
 
     let quadro = 0;
+    let assinatura = "";
     const desenhar = () => {
       quadro = 0;
       if (cy.destroyed()) return;
       const largura = host.clientWidth;
       const altura = host.clientHeight;
       const dpr = window.devicePixelRatio || 1;
-      if (canvas.width !== Math.round(largura * dpr) || canvas.height !== Math.round(altura * dpr)) {
-        canvas.width = Math.round(largura * dpr);
-        canvas.height = Math.round(altura * dpr);
+      for (const tela of [canvas, nomes]) {
+        if (tela.width !== Math.round(largura * dpr) || tela.height !== Math.round(altura * dpr)) {
+          tela.width = Math.round(largura * dpr);
+          tela.height = Math.round(altura * dpr);
+        }
       }
       const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, largura, altura);
+      const texto = nomes.getContext("2d");
+      if (!ctx || !texto) return;
+      for (const c of [ctx, texto]) {
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, largura, altura);
+      }
+      const escala = fatorRef.current;
+      const caixas: CaixaDeNome[] = [];
+      /** Os nós à vista, que os nomes dos grupos tentam não cobrir. */
+      const nos: CaixaDeNome[] = [];
+      cy.nodes().forEach((n) => {
+        if (n.style("display") === "none" || Number(n.style("opacity")) < 0.2) return;
+        const p = n.renderedPosition();
+        const lado = n.renderedWidth();
+        nos.push({ x: p.x - lado / 2, y: p.y - lado / 2, w: lado, h: lado });
+      });
 
       const tinta = themeColor("--text", "#1a1915");
       const papel = themeColor("--paper", "#fbfaf7");
-      const raio = Math.min(34, Math.max(11, 17 * cy.zoom()));
+      const raio = Math.min(34, Math.max(11, 17 * cy.zoom())) * escala;
 
       for (const casca of cascasRef.current) {
         const centros: Ponto[] = [];
@@ -129,16 +154,41 @@ export function useCascas(cy: Core | null, cascas: Casca[], tema: string, ativo 
         if (casca.rotulo) {
           const meio = fecho.reduce((s, p) => s + p.x, 0) / fecho.length;
           const embaixo = casca.rotuloEmbaixo === true;
-          const y = embaixo ? Math.max(...fecho.map((p) => p.y)) + 5 : Math.min(...fecho.map((p) => p.y)) - 5;
-          ctx.font = `${embaixo ? "italic 500 12px" : "600 13px"} "Source Sans 3", system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = embaixo ? "top" : "bottom";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = comAlfa(papel, 0.9);
-          ctx.strokeText(casca.rotulo, meio, y);
-          ctx.fillStyle = embaixo ? comAlfa(tinta, 0.75) : tinta;
-          ctx.fillText(casca.rotulo, meio, y);
+          const tamanho = (embaixo ? 12 : 13.5) * escala;
+          texto.font = `${embaixo ? "italic 500" : "700"} ${tamanho}px "Source Sans 3", system-ui, sans-serif`;
+          texto.textAlign = "center";
+          texto.textBaseline = "top";
+          const linhas = emLinhas(casca.rotulo, (t) => texto.measureText(t).width <= largura * 0.42);
+          const w = Math.max(...linhas.map((l) => texto.measureText(l).width)) + 8;
+          const h = linhas.length * tamanho * 1.15;
+          const x = meio - w / 2;
+          const acima = { caixa: { x, y: Math.min(...fecho.map((p) => p.y)) - 5 - h, w, h }, sentido: -1 as const };
+          const abaixo = { caixa: { x, y: Math.max(...fecho.map((p) => p.y)) + 5, w, h }, sentido: 1 as const };
+          const caixa = posicionarNomeDeGrupo(
+            embaixo ? [abaixo, acima] : [acima, abaixo],
+            caixas,
+            nos,
+            { largura, altura },
+          );
+          caixas.push(caixa);
+          texto.lineWidth = 4 * escala;
+          texto.lineJoin = "round";
+          texto.strokeStyle = comAlfa(papel, 0.92);
+          texto.fillStyle = embaixo ? comAlfa(tinta, 0.75) : tinta;
+          linhas.forEach((linha, i) => {
+            const centro = caixa.x + caixa.w / 2;
+            const topo = caixa.y + i * tamanho * 1.15;
+            texto.strokeText(linha, centro, topo);
+            texto.fillText(linha, centro, topo);
+          });
         }
+      }
+      // Os nomes dos nós desviam dos nomes dos grupos (`useRotulos`).
+      const nova = caixas.map((c) => `${Math.round(c.x)},${Math.round(c.y)},${Math.round(c.w)}`).join(";");
+      if (nova !== assinatura) {
+        assinatura = nova;
+        cy.scratch(CAIXAS_DOS_GRUPOS, caixas);
+        cy.emit("gruposdesenhados");
       }
     };
     const agendar = () => {
@@ -152,12 +202,14 @@ export function useCascas(cy: Core | null, cascas: Casca[], tema: string, ativo 
       cy.off("render viewport resize", agendar);
       if (quadro) cancelAnimationFrame(quadro);
       canvas.remove();
+      nomes.remove();
+      if (!cy.destroyed()) cy.removeScratch(CAIXAS_DOS_GRUPOS);
       desenharRef.current = () => {};
     };
   }, [cy, ativo]);
 
-  // Contornos ou tema novos: redesenha sem esperar o Cytoscape se mexer.
+  // Contornos, tema ou tamanho novos: redesenha sem esperar o Cytoscape se mexer.
   useEffect(() => {
     desenharRef.current();
-  }, [cascas, tema]);
+  }, [cascas, tema, fator]);
 }

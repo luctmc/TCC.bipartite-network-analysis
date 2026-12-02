@@ -11,6 +11,9 @@
  * trás (o visitante costuma mexer em mais de um antes de querer rodar de
  * novo), e o próximo ▶ monta de novo. O controle de tempo anda para os
  * dois lados, e o resultado fica à mão para quem quiser pular a animação.
+ *
+ * Por padrão a animação para ao fim de cada etapa e espera o ▶, para quem
+ * apresenta poder explicar antes de seguir (opção no botão *Exibição*).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
@@ -21,9 +24,11 @@ import {
   ETAPAS,
   duracaoDoQuadro,
   estadoDoQuadro,
+  fimDeEtapa,
   montarQuadros,
   type Etapa,
 } from "../lab/frames";
+import type { Exibicao } from "../lab/exibicao";
 import { acaoDoTocar, chaveDaTurma, mesmaBase } from "../lab/pedido";
 import { jaVisto, marcarVisto, type NomeDoTour } from "../tour/estado";
 import type {
@@ -36,11 +41,13 @@ import type {
 } from "../types";
 import { Alca } from "./Alca";
 import { ControlesZoom } from "./ControlesZoom";
+import { Divisor } from "./Divisor";
 import { idsDoSinal, type SinalFiltro } from "./Sinais";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { LabCanvas, type LabCanvasHandle } from "./LabCanvas";
 import { type ComparacaoItem, NOME_ALGORITMO, PainelEtapa, PainelResultado } from "./LabPaineis";
 import { NodePanel } from "./NodePanel";
+import { PainelExibicao } from "./PainelExibicao";
 import { Seletor } from "./Seletor";
 
 type Carga =
@@ -142,6 +149,10 @@ export function LabView({
   direitaAberta,
   alternarColuna,
   abrirDireita,
+  redimensionarColuna,
+  exibicao,
+  ajustarExibicao,
+  ampliacao,
 }: {
   tema: "light" | "dark";
   abrirTour: (nome: NomeDoTour) => void;
@@ -149,6 +160,10 @@ export function LabView({
   direitaAberta: boolean;
   alternarColuna: (lado: "esquerda" | "direita") => void;
   abrirDireita: () => void;
+  redimensionarColuna: (lado: "esquerda" | "direita", largura: number | null) => void;
+  exibicao: Exibicao;
+  ajustarExibicao: (parte: Partial<Exibicao>) => void;
+  ampliacao: number;
 }) {
   const [opcoes, setOpcoes] = useState<LabOptions | null>(null);
   const [pedido, setPedido] = useState<LabRequest>(PADRAO);
@@ -159,7 +174,8 @@ export function LabView({
   const [conviteVisto, setConviteVisto] = useState(() => jaVisto("resultado"));
   const [indice, setIndice] = useState(0);
   const [tocando, setTocando] = useState(false);
-  const [velocidade, setVelocidade] = useState(1);
+  // Meia velocidade por padrão: dá tempo de acompanhar a montagem.
+  const [velocidade, setVelocidade] = useState(0.5);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [foco, setFoco] = useState<number | null>(null);
   const [papel, setPapel] = useState<RoleId | null>(null);
@@ -239,17 +255,21 @@ export function LabView({
   const quadro = quadros[Math.min(indice, quadros.length - 1)];
   const estado = useMemo(() => (run && quadro ? estadoDoQuadro(run, quadro) : null), [run, quadro]);
 
+  const pausar = exibicao.pausarEntreEtapas;
+  /** Parado no fim de uma etapa por causa da pausa: o ▶ segue para a próxima. */
+  const noFimDaEtapa = pausar && !tocando && quadro !== undefined && fimDeEtapa(quadro);
+
   // O tempo anda sozinho enquanto `tocando`; cada quadro tem a sua duração.
   useEffect(() => {
     if (!tocando || !run || !quadro) return;
-    if (indice >= quadros.length - 1) {
+    if (indice >= quadros.length - 1 || (pausar && fimDeEtapa(quadro))) {
       setTocando(false);
       return;
     }
     const espera = Math.max(duracaoDoQuadro(run, quadro) / velocidade, 16);
     const id = window.setTimeout(() => setIndice((i) => Math.min(i + 1, quadros.length - 1)), espera);
     return () => window.clearTimeout(id);
-  }, [tocando, indice, quadros, quadro, run, velocidade]);
+  }, [tocando, indice, quadros, quadro, run, velocidade, pausar]);
 
   const ir = useCallback(
     (i: number) => {
@@ -269,6 +289,9 @@ export function LabView({
     if (!run) return;
     if (indice >= quadros.length - 1) {
       setIndice(0);
+      setTocando(true);
+    } else if (noFimDaEtapa) {
+      setIndice(indice + 1);
       setTocando(true);
     } else {
       setTocando((t) => !t);
@@ -294,6 +317,23 @@ export function LabView({
     e.preventDefault();
     acao();
   };
+
+  // O botão clicado pode sumir (*Montar a rede*, *Continuar*) e o foco volta
+  // à página: espaço e setas continuam valendo, como diz a legenda.
+  const atalhosRef = useRef(atalhos);
+  atalhosRef.current = atalhos;
+  const temRede = Boolean(run);
+  useEffect(() => {
+    if (!temRede) return;
+    const semFoco = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.target !== document.body) return;
+      if ([" ", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        atalhosRef.current(e as unknown as KeyboardEvent<HTMLElement>);
+      }
+    };
+    window.addEventListener("keydown", semFoco);
+    return () => window.removeEventListener("keydown", semFoco);
+  }, [temRede]);
 
   const ajustar = (parte: Partial<LabRequest>) => setPedido((p) => ({ ...p, ...parte }));
   const sortear = () => ajustar({ seed: 1 + Math.floor(Math.random() * 9998) });
@@ -332,6 +372,8 @@ export function LabView({
   const baseIgual = montado === null || mesmaBase(montado, pedido);
   const faixaDePeso = run?.projection.weight_range ?? [0, 0];
   const noResultado = estado?.etapa === "resultado";
+  const esperando = run !== null && noFimDaEtapa && !executando && !pendente;
+  const proximaEtapa = ETAPAS[ETAPAS.findIndex((e) => e.id === estado?.etapa) + 1]?.nome;
   const realce = useMemo(() => idsDoSinal(run?.insight.signals, sinal), [run, sinal]);
 
   return (
@@ -340,6 +382,8 @@ export function LabView({
         <section className="figura-area lab-figura-area" aria-label="Laboratório: montagem da rede">
           <Alca lado="esquerda" aberta={esquerdaAberta} rotulo="Turma e rede" controla="coluna-esquerda" onAlternar={() => alternarColuna("esquerda")} />
           <Alca lado="direita" aberta={direitaAberta} rotulo="Resultado" controla="coluna-direita" onAlternar={() => alternarColuna("direita")} />
+          <Divisor lado="esquerda" rotulo="Turma e rede" controla="coluna-esquerda" onLargura={(l) => redimensionarColuna("esquerda", l)} />
+          <Divisor lado="direita" rotulo="Resultado" controla="coluna-direita" onLargura={(l) => redimensionarColuna("direita", l)} />
           <nav className="lab-etapas" aria-label="Etapas">
             <div className="lab-etapa-chips" data-tour="etapas">
               {ETAPAS.map((e, i) => (
@@ -352,7 +396,7 @@ export function LabView({
                   onClick={() => irParaEtapa(e.id)}
                 >
                   <span aria-hidden="true">{i + 1}</span>
-                  {e.nome}
+                  <b className="lab-etapa-nome">{e.nome}</b>
                 </button>
               ))}
             </div>
@@ -432,6 +476,7 @@ export function LabView({
                     nomes={nomes}
                     papeis={run.insight.roles}
                     realce={realce}
+                    ampliacao={ampliacao}
                   />
                 </ErrorBoundary>
               )}
@@ -444,6 +489,12 @@ export function LabView({
               />
             )}
             {executando && run && <span className="lab-recalculando" role="status">recalculando…</span>}
+            {esperando && (
+              <div className="lab-continuar" role="status">
+                <span>Etapa concluída</span>
+                <button type="button" onClick={alternar}>▶ Continuar: {proximaEtapa}</button>
+              </div>
+            )}
             {pendente && !executando && (
               <div className="lab-pendente" role="status">
                 <span>Você mudou a configuração.</span>
@@ -457,7 +508,7 @@ export function LabView({
             <button type="button" onClick={() => ir(indice - 1)} aria-label="Quadro anterior" title="Anterior (←)" disabled={!run}>◀</button>
             <button
               type="button"
-              className={`lab-tocar ${montarOuTocar === "montar" && !executando ? "chama" : ""}`}
+              className={`lab-tocar ${(montarOuTocar === "montar" && !executando) || esperando ? "chama" : ""}`}
               data-tour="tocar"
               onClick={alternar}
               aria-label={montarOuTocar === "montar" ? "Montar a rede" : tocando ? "Pausar" : "Tocar"}
@@ -479,11 +530,12 @@ export function LabView({
               disabled={!run}
             />
             <label className="lab-velocidade">
-              Velocidade
-              <select value={velocidade} onChange={(e) => setVelocidade(Number(e.target.value))}>
+              <span>Velocidade</span>
+              <select aria-label="Velocidade" value={velocidade} onChange={(e) => setVelocidade(Number(e.target.value))}>
                 {[0.5, 1, 2, 4].map((v) => <option key={v} value={v}>{v}×</option>)}
               </select>
             </label>
+            <PainelExibicao exibicao={exibicao} onAjustar={ajustarExibicao} />
           </div>
           <p className="legenda-fig lab-legenda">
             {run ? (

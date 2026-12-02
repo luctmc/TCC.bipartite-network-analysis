@@ -17,11 +17,14 @@
  *   re-diagrame o grafo: só os nós mudam de cor, com transição.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
 import { ApiError, api } from "./api";
 import { Alca, useColunas } from "./components/Alca";
+import { Divisor } from "./components/Divisor";
+import { limitarLargura } from "./components/larguras";
+import { ampliacaoDoGrafo } from "./components/escala";
 import { CommunityLegend, LegendaDeDesfecho } from "./components/CommunityLegend";
 import { ControlesZoom } from "./components/ControlesZoom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -31,6 +34,7 @@ import { jaVisto, marcarVisto, opcoesDaUrl, type NomeDoTour } from "./tour/estad
 import { PASSOS } from "./tour/passos";
 import { Tour } from "./tour/Tour";
 import { NodePanel } from "./components/NodePanel";
+import { useExibicao } from "./components/PainelExibicao";
 import { Conferencia, idsDoSinal, PainelSinais, type SinalFiltro } from "./components/Sinais";
 import { Seletor } from "./components/Seletor";
 import { StatsBar } from "./components/StatsBar";
@@ -108,11 +112,25 @@ export default function App() {
   const [tema, setTema] = useState<Tema>(temaInicial);
   const [aba, setAba] = useState<Aba>(abaInicial);
   const [apresentando, setApresentando] = useState(false);
+  const { exibicao, ajustarExibicao } = useExibicao();
+  const ampliacao = ampliacaoDoGrafo(exibicao.textoMaior);
   /** Tour aberto agora, se houver. O de cada tela abre sozinho na primeira visita. */
   const [tour, setTour] = useState<NomeDoTour | null>(null);
   const tourForcado = useRef(false);
   // Colunas laterais retráteis. Com o tour aberto ficam as duas à vista: ele aponta para elas.
-  const { abertas, definir } = useColunas();
+  const { abertas, definir, larguras, redimensionar } = useColunas();
+  // A largura salva é aparada à janela atual: o projetor costuma ser menor que o notebook.
+  const [janela, setJanela] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const aoRedimensionar = () => setJanela(window.innerWidth);
+    window.addEventListener("resize", aoRedimensionar);
+    return () => window.removeEventListener("resize", aoRedimensionar);
+  }, []);
+  const estiloDasColunas = Object.fromEntries(
+    ([["--largura-esq", larguras.esquerda], ["--largura-dir", larguras.direita]] as const).flatMap(
+      ([nome, largura]) => (largura === null ? [] : [[nome, `${limitarLargura(largura, janela)}px`]]),
+    ),
+  ) as CSSProperties;
   const esquerdaAberta = abertas.esquerda || tour !== null;
   const direitaAberta = abertas.direita || tour !== null;
   const alternarColuna = useCallback(
@@ -234,17 +252,20 @@ export default function App() {
     setTema(novo);
   };
 
-  // F alterna o modo apresentação, de qualquer lugar fora de campos de texto.
+  // F alterna o modo apresentação; [ e ] abrem e fecham as colunas. Valem de
+  // qualquer lugar fora de campos de texto.
   useEffect(() => {
     const aoTeclar = (e: globalThis.KeyboardEvent) => {
       const alvo = e.target as HTMLElement | null;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== "f") return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (alvo && /^(INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName)) return;
-      alternarApresentacao();
+      if (e.key.toLowerCase() === "f") alternarApresentacao();
+      else if (e.key === "[") alternarColuna("esquerda");
+      else if (e.key === "]") alternarColuna("direita");
     };
     window.addEventListener("keydown", aoTeclar);
     return () => window.removeEventListener("keydown", aoTeclar);
-  }, [alternarApresentacao]);
+  }, [alternarApresentacao, alternarColuna]);
 
   /** Atalhos de zoom: valem só com o foco dentro do palco (grafo, controles ou painel do nó). */
   const atalhosDoPalco = (event: KeyboardEvent<HTMLElement>) => {
@@ -369,7 +390,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className={`app ${apresentando ? "apresentando" : ""} ${esquerdaAberta ? "" : "esq-fechada"} ${direitaAberta ? "" : "dir-fechada"}`}>
+    <div className={`app ${apresentando ? "apresentando" : ""} ${esquerdaAberta ? "" : "esq-fechada"} ${direitaAberta ? "" : "dir-fechada"}`} style={estiloDasColunas}>
       <header className="topo">
         <div className="hero">
           <p className="sobrelinha">Trabalho de Conclusão de Curso · Grupo 16 · UniAnchieta</p>
@@ -415,6 +436,10 @@ export default function App() {
           direitaAberta={direitaAberta}
           alternarColuna={alternarColuna}
           abrirDireita={abrirDireita}
+          redimensionarColuna={redimensionar}
+          exibicao={exibicao}
+          ajustarExibicao={ajustarExibicao}
+          ampliacao={ampliacao}
         />
       ) : (
       <>
@@ -422,6 +447,8 @@ export default function App() {
         <section className="figura-area" aria-label="Figura da rede" data-tour="x-grafo">
           <Alca lado="esquerda" aberta={esquerdaAberta} rotulo="Controles" controla="coluna-esquerda" onAlternar={() => alternarColuna("esquerda")} />
           <Alca lado="direita" aberta={direitaAberta} rotulo="Detalhes" controla="coluna-direita" onAlternar={() => alternarColuna("direita")} />
+          <Divisor lado="esquerda" rotulo="Controles" controla="coluna-esquerda" onLargura={(l) => redimensionar("esquerda", l)} />
+          <Divisor lado="direita" rotulo="Detalhes" controla="coluna-direita" onLargura={(l) => redimensionar("direita", l)} />
           {dadosGrafo && <StatsBar graph={dadosGrafo} partition={particao} />}
           <div className="figura">
             <AnimatePresence mode="wait">
@@ -438,7 +465,7 @@ export default function App() {
                     <GraphView ref={grafoRef} graph={dadosGrafo} membership={membership}
                       sizeBy={metricaAtiva} tema={tema} selected={selecionado} onSelect={setSelecionado}
                       foco={foco} papel={papel} papeis={leitura?.roles ?? null} realce={realce}
-                      nomes={nomesDasComunidades} bolhas={bolhas} />
+                      nomes={nomesDasComunidades} bolhas={bolhas} ampliacao={ampliacao} />
                   </ErrorBoundary>
                 )}
               </motion.div>

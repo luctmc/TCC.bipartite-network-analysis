@@ -2,12 +2,14 @@
  * Aba na borda da figura que abre e fecha uma das colunas laterais.
  *
  * Fica na figura, e não dentro da coluna, para continuar à vista com a coluna
- * fechada. A preferência de cada lado é lembrada no navegador, quando ele deixa.
+ * fechada. A preferência de cada lado (aberta ou fechada, e a largura) é
+ * lembrada no navegador, quando ele deixa.
  */
 
 import { useCallback, useState } from "react";
 
 const CHAVE = "edugraph-colunas";
+const CHAVE_LARGURAS = "edugraph-larguras";
 
 type Lado = "esquerda" | "direita";
 
@@ -20,7 +22,18 @@ function lerPreferencias(): Record<Lado, boolean> {
   }
 }
 
-/** Estado aberto/fechado das duas colunas. Abertas por padrão. */
+/** Largura escolhida de cada coluna, em px; `null` é a padrão do CSS. */
+function lerLarguras(): Record<Lado, number | null> {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_LARGURAS) ?? "{}") as Partial<Record<Lado, unknown>>;
+    const numero = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    return { esquerda: numero(salvo.esquerda), direita: numero(salvo.direita) };
+  } catch {
+    return { esquerda: null, direita: null };
+  }
+}
+
+/** Estado aberto/fechado e largura das duas colunas. Abertas por padrão. */
 export function useColunas() {
   const [abertas, setAbertas] = useState(lerPreferencias);
   const definir = useCallback((lado: Lado, aberta: boolean) => {
@@ -35,7 +48,20 @@ export function useColunas() {
       return novo;
     });
   }, []);
-  return { abertas, definir };
+  const [larguras, setLarguras] = useState(lerLarguras);
+  const redimensionar = useCallback((lado: Lado, largura: number | null) => {
+    setLarguras((atual) => {
+      if (atual[lado] === largura) return atual;
+      const novo = { ...atual, [lado]: largura };
+      try {
+        localStorage.setItem(CHAVE_LARGURAS, JSON.stringify(novo));
+      } catch {
+        /* sem armazenamento: a escolha vale só nesta sessão */
+      }
+      return novo;
+    });
+  }, []);
+  return { abertas, definir, larguras, redimensionar };
 }
 
 export function Alca(props: {
@@ -53,7 +79,7 @@ export function Alca(props: {
       className={`alca alca-${props.lado}`}
       aria-expanded={props.aberta}
       aria-controls={props.controla}
-      title={`${props.aberta ? "Ocultar" : "Mostrar"}: ${props.rotulo}`}
+      title={`${props.aberta ? "Ocultar" : "Mostrar"}: ${props.rotulo} (tecla ${props.lado === "esquerda" ? "[" : "]"})`}
       onClick={props.onAlternar}
     >
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -108,6 +108,16 @@ Ver as regras em [`README.md`](README.md).
   com o redesign e repetindo captura, typecheck, lint e build. Não aplicar
   `npm audit fix --force` sem revisar a migração de versão principal.
 
+### C-OBS-18 · `npm run dev` não encaminha as chamadas do laboratório
+
+- **De:** Frente C, ajustes de exibição · **Data:** 01/12/2026
+- **Onde:** `frontend/vite.config.ts:23` (o bloco `server.proxy`)
+- **O quê:** o proxy do Vite encaminha `/health`, `/datasets` e
+  `/openapi.json`, mas não `/lab`. No modo de desenvolvimento, o
+  laboratório chama `/lab/options` e `/lab/run` no próprio Vite e não monta
+  a rede. O build servido pela API não é afetado.
+- **Como resolver:** acrescentar `"/lab": "http://127.0.0.1:8000"` ao proxy.
+
 ## Resolvidas
 
 ### C-OBS-17 · Painel de sinais diz que "nenhuma nota" entrou na conta, mas a nota entra

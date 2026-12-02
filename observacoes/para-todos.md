@@ -190,6 +190,31 @@ uma frente ou precisa de decisão conjunta.
   atualizar o README. Em qualquer caso, corrigir (4) com
   `sys.stdout.reconfigure(encoding="utf-8")` no início de `main()`.
 
+### T-OBS-09 · `iniciar.py` serve a interface defasada sem avisar
+
+- **De:** Frente C, ajustes de exibição · **Data:** 01/12/2026
+- **Onde:** `scripts/iniciar.py:166` (`if STATIC_INDEX.exists()`)
+- **O quê:** o script só compila o front quando o build não existe. Depois de
+  um `git pull` que muda `frontend/src`, ele diz "interface já compilada" e
+  serve a versão antiga. Aconteceu numa máquina com um build de 19/11 e o
+  código de 30/11. **Antes da defesa, quem for apresentar precisa recompilar**
+  (`cd frontend && npm ci && npm run build`, Node 20 ou mais).
+- **Como resolver:** comparar a data (ou um hash) de `frontend/src` com a do
+  build e recompilar quando for mais novo; sem Node, avisar que o build está
+  defasado.
+
+### T-OBS-10 · Capturas de reserva da apresentação mostram a interface anterior
+
+- **De:** Frente C, ajustes de exibição · **Data:** 01/12/2026
+- **Onde:** `apresentacao/img/app/` e a lista em `apresentacao/js/config.js`
+- **O quê:** as capturas que aparecem quando o sistema não responde são de
+  16/11. A interface mudou: pausa entre etapas, botão *Exibição*, nomes e
+  grupos do grafo redesenhados.
+- **Como resolver:** depois do merge, regravar com
+  `apresentacao/ferramentas/capturar.cjs` (ele precisa passar pelas pausas:
+  apertar espaço ao fim de cada etapa, ou desligar a opção antes) e
+  conferir a galeria.
+
 ## Resolvidas
 
 ### T-OBS-03 · Informativo: CI do frontend executa lint e testes

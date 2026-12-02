@@ -163,7 +163,10 @@ Abra **http://127.0.0.1:8000/**. Há duas abas:
   de alunos, a mistura entre áreas, projetar alunos ou disciplinas, trocar
   a ponderação, cortar ligações fracas e **sortear outra turma**. **Nada
   roda sozinho:** a rede só é montada quando você aperta ▶, e mudar um
-  controle espera o próximo ▶. Na primeira visita, um **tour** de 1
+  controle espera o próximo ▶. A animação **para ao fim de cada etapa** e
+  segue com ▶ ou espaço (dá para desligar em *Exibição*). As colunas abrem,
+  fecham (**[** e **]**) e mudam de largura arrastando a borda; o grafo e os
+  nomes se ajustam à resolução da tela. Na primeira visita, um **tour** de 1
   minuto explica a tela (o botão *Tour* no topo o repete; `?tour` na URL
   o força e `?semtour` o desliga). Espaço toca e pausa; ← e → andam quadro a quadro; **F** (ou o botão
   *Apresentar*) vira tela cheia com letra maior.

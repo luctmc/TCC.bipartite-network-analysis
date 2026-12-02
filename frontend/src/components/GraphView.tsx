@@ -23,7 +23,10 @@ import fcose from "cytoscape-fcose";
 import { communityOrder, communityStyle, themeColor } from "../palette";
 import type { CentralityMetric, GraphResponse, RoleId } from "../types";
 import { useCascas, type Casca } from "./cascas";
+import { fatorDoGrafo } from "./escala";
+import { useFator } from "./useFator";
 import { useRedimensionar } from "./useRedimensionar";
+import { estiloDasPosicoes, useRotulos } from "./useRotulos";
 import { CLASSES_DA_SELECAO, destacarSelecao, enquadrarGrupo, estiloDaSelecao } from "./selecao";
 
 cytoscape.use(fcose);
@@ -41,6 +44,9 @@ export const MAX_EDGES_CONFORTAVEL = 3000;
  */
 const MAX_DISCIPLINAS_ROTULADAS = 600;
 const MAX_ALUNOS_ROTULADOS = 40;
+
+/** Acima disto, procurar nomes sobrepostos custa mais do que ajuda. */
+const MAX_NOS_SEM_SOBREPOSICAO = 600;
 
 /** Acima disto, o contorno das comunidades custa caro e deixa de dizer algo. */
 const MAX_NOS_COM_BOLHAS = 300;
@@ -131,6 +137,8 @@ interface GraphViewProps {
   nomes?: Record<number, string>;
   /** Contorno translúcido em volta de cada comunidade. */
   bolhas?: boolean;
+  /** Ampliação pedida a mais (apresentação, "Texto no grafo: maior"). */
+  ampliacao?: number;
 }
 
 /** Tamanho de cada nó pela métrica, em escala linear entre o menor e o maior score. */
@@ -204,9 +212,14 @@ function zoomDaFaixa(faixa: number): number {
 }
 
 /** Estilo editorial: preenchimento chapado, filetes e anel na forma do nó. */
-function estilo(graph: GraphResponse, zoomReal: () => number): cytoscape.StylesheetJson {
+function estilo(graph: GraphResponse, zoomReal: () => number, fator: number): cytoscape.StylesheetJson {
   const zoom = ehDinamico(graph) ? zoomReal : () => 1;
   const px = (n: number) => () => n / Math.max(zoom(), 0.01);
+  // O nome sob o mouse tem ao menos o tamanho de leitura na tela, também em
+  // grafo grande, onde os demais acompanham o zoom.
+  const letraSobOMouse = ehDinamico(graph)
+    ? px(ROTULO_TELA * fator)
+    : () => Math.max(ROTULO_TELA, (ROTULO_TELA * fator) / Math.max(zoomReal(), 0.01));
   const pesos = graph.edges.map(e => e.weight);
   const minimo = pesos.length ? Math.min(...pesos) : 0;
   const maximo = pesos.length ? Math.max(...pesos) : 1;
@@ -224,9 +237,9 @@ function estilo(graph: GraphResponse, zoomReal: () => number): cytoscape.Stylesh
     { selector: "node", style: {
       "background-color": cor.student, "background-opacity": 1,
       label: graph.nodes.length <= MAX_ALUNOS_ROTULADOS ? "data(label)" : "",
-      "font-family": FONTE, "font-size": px(ROTULO_TELA), "font-weight": 600,
+      "font-family": FONTE, "font-size": ehDinamico(graph) ? px(ROTULO_TELA * fator) : ROTULO_TELA, "font-weight": 600,
       "min-zoomed-font-size": 10, color: cor.text, "text-valign": "bottom",
-      "text-margin-y": px(9), "text-outline-width": px(2),
+      "text-margin-y": px(6 * fator), "text-outline-width": px(2 * fator),
       "text-outline-color": cor.sheet, "text-outline-opacity": 1,
       width: "data(size)", height: "data(size)",
       "border-width": px(claro ? 1.25 : 2),
@@ -243,20 +256,24 @@ function estilo(graph: GraphResponse, zoomReal: () => number): cytoscape.Stylesh
       "background-color": "data(color)", shape: "data(shape)",
     } as unknown as cytoscape.Css.Node },
     { selector: "edge", style: {
-      width: graph.edges.length <= MAX_EDGES_CURVAS * 4 ? (e: cytoscape.EdgeSingular) => (0.75 + relativo(e) * 4) / Math.max(zoom(), 0.01) : 0.5,
+      width: graph.edges.length <= MAX_EDGES_CURVAS * 4 ? (e: cytoscape.EdgeSingular) => ((0.75 + relativo(e) * 4) * fator) / Math.max(zoom(), 0.01) : 0.5,
       "line-color": cor.edge, "line-cap": "round",
       "curve-style": graph.edges.length <= MAX_EDGES_CURVAS ? "bezier" : "haystack",
       opacity: (e: cytoscape.EdgeSingular) => 0.08 + relativo(e) * 0.22,
       "transition-property": "opacity", "transition-duration": DURACAO_MS,
     } as unknown as cytoscape.Css.Edge },
     { selector: ".apagado", style: { opacity: 0.06 } },
+    ...estiloDasPosicoes(px, fator),
     { selector: "node.realce, node.rotulo", style: {
       label: "data(label)", "min-zoomed-font-size": 0, "text-opacity": 1,
-      "font-size": px(ROTULO_TELA), "z-index": 10,
+      "font-size": letraSobOMouse, "z-index": 10,
     } as unknown as cytoscape.Css.Node },
     { selector: "node.realce", style: { "outline-width": px(1), "outline-opacity": 0.5 } as unknown as cytoscape.Css.Node },
     { selector: "node.realce-papel", style: { "outline-width": px(2.5), "outline-opacity": 0.9, "z-index": 10 } as unknown as cytoscape.Css.Node },
     ...estiloDaSelecao({ destaque: cor.destaque, px, zoom, relativo, classeRotulo: "rotulo" }),
+    { selector: "node.sem-rotulo", style: { "text-opacity": 0 } },
+    // Sob o mouse ou escolhido, o nome aparece sempre.
+    { selector: "node.realce, node:selected", style: { "text-opacity": 1 } },
   ];
 }
 
@@ -357,10 +374,11 @@ export interface GraphViewHandle {
 }
 
 export const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(function GraphView(
-  { graph, membership, sizeBy, selected, tema, onSelect, foco = null, papel = null, papeis = null, realce = null, nomes, bolhas = false },
+  { graph, membership, sizeBy, selected, tema, onSelect, foco = null, papel = null, papeis = null, realce = null, nomes, bolhas = false, ampliacao = 1 },
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const fator = useFator(containerRef, ampliacao);
   const cyRef = useRef<Core | null>(null);
   const [cy, setCy] = useState<Core | null>(null);
   // O callback mais recente sem recriar o Cytoscape quando o pai re-renderiza.
@@ -387,10 +405,15 @@ export const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(function Gr
     const conhecidos = graph.nodes.filter((node) => posicoes.has(node.id)).length;
     const continuar = conhecidos >= graph.nodes.length / 2;
 
+    const { clientWidth, clientHeight } = containerRef.current;
     const cy = cytoscape({
       container: containerRef.current,
       elements: toElements(graph),
-      style: estilo(graph, () => zoomDaFaixa(faixaDeZoom(cyRef.current?.zoom() ?? 1))),
+      style: estilo(
+        graph,
+        () => zoomDaFaixa(faixaDeZoom(cyRef.current?.zoom() ?? 1)),
+        fatorDoGrafo(clientWidth, clientHeight, ampliacao),
+      ),
       layout: { name: "preset" },
       wheelSensitivity: 0.2,
       minZoom: 0.05,
@@ -449,6 +472,8 @@ export const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(function Gr
       cyRef.current = null;
       setCy(null);
     };
+    // A ampliação é lida ao montar; a troca é tratada no efeito do estilo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph]);
 
   // 2. Cor e forma pela partição — sem recriar o grafo.
@@ -471,16 +496,17 @@ export const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(function Gr
     });
   }, [graph, membership, tema]);
 
-  // Troca de tema: refaz a folha de estilo com as cores dos tokens, sem tocar
-  // em dados, posições nem seleção. A primeira montagem já nasce no tema atual.
-  const temaAplicado = useRef(tema);
+  // Troca de tema ou de tamanho: refaz a folha de estilo, sem tocar em dados,
+  // posições nem seleção. A primeira montagem já nasce certa.
+  const estiloAplicado = useRef(`${tema} ${fator}`);
   useEffect(() => {
-    if (temaAplicado.current === tema) return;
-    temaAplicado.current = tema;
+    const chave = `${tema} ${fator}`;
+    if (estiloAplicado.current === chave) return;
+    estiloAplicado.current = chave;
     const cy = cyRef.current;
     if (!cy) return;
-    cy.style(estilo(graph, () => zoomDaFaixa(faixaDeZoom(cy.zoom()))));
-  }, [graph, tema]);
+    cy.style(estilo(graph, () => zoomDaFaixa(faixaDeZoom(cy.zoom())), fator));
+  }, [graph, tema, fator]);
 
   // 3. Tamanho pela métrica, animado pela transição de estilo.
   useEffect(() => {
@@ -565,7 +591,8 @@ export const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(function Gr
         rotulo: nomes?.[comunidade],
       }));
   }, [bolhas, membership, graph, nomes]);
-  useCascas(cy, cascas, tema);
+  useCascas(cy, cascas, tema, fator);
+  useRotulos(cy, "rotulo", graph.nodes.length <= MAX_NOS_SEM_SOBREPOSICAO);
 
   const pesado = graph.edges.length > MAX_EDGES_CONFORTAVEL;
   const { truncation } = graph;
